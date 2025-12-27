@@ -19,4 +19,6 @@ from django.urls import path
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('', views.available_votings, name='available_votings'),
+    path('favorites/add/<int:voting_id>/', views.favorites, name='favorites'),
 ]
