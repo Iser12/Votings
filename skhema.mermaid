@@ -1,0 +1,37 @@
+erDiagram
+    USERS {
+        int id PK "Уникальный ID"
+        string username "Логин"
+        string email "Почта"
+        string password_hash "Хеш пароля"
+        datetime created_at
+    }
+
+    POLLS {
+        int id PK
+        int creator_id FK "Кто создал (Связь с USERS)"
+        string title "Вопрос голосования"
+        boolean is_anonymous "Анонимное или нет"
+        datetime created_at
+    }
+
+    POLL_OPTIONS {
+        int id PK
+        int poll_id FK "К какому опросу относится (Связь с POLLS)"
+        string option_text "Текст варианта (Да/Нет/Другое)"
+    }
+
+    VOTES {
+        int id PK
+        int user_id FK "Кто проголосовал (Связь с USERS)"
+        int poll_id FK "В каком опросе (Связь с POLLS)"
+        int option_id FK "Что выбрал (Связь с POLL_OPTIONS)"
+        datetime created_at
+    }
+
+    %% Описание связей
+    USERS ||--o{ POLLS : "Создает (1 ко многим)"
+    POLLS ||--|{ POLL_OPTIONS : "Содержит (1 ко многим)"
+    USERS ||--o{ VOTES : "Голосует (1 ко многим)"
+    POLLS ||--o{ VOTES : "Получает голоса"
+    POLL_OPTIONS ||--o{ VOTES : "Выбирается в"
