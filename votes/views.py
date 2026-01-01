@@ -138,3 +138,58 @@ def create_voting(request):
     
     # Показываем форму
     return render(request, 'votes/create_voting.html')
+def edit_voting(request, voting_id):
+    """Редактирование голосования - БЕЗ ПРОВЕРКИ АВТОРИЗАЦИИ"""
+    voting = get_object_or_404(Voting, id=voting_id)
+    
+    if request.method == 'POST':
+        # Получаем данные из формы
+        title = request.POST.get('title', '').strip()
+        voting_type = request.POST.get('voting_type', '').strip()
+        description = request.POST.get('description', '').strip()
+        choices_text = request.POST.get('choices', '').strip()
+        
+        # Валидация
+        if not title:
+            messages.error(request, 'Введите название голосования')
+        elif not voting_type:
+            messages.error(request, 'Выберите тип голосования')
+        elif voting_type in ['single', 'multiple'] and not choices_text:
+            messages.error(request, 'Для этого типа нужно добавить варианты')
+        else:
+            # Обновляем голосование
+            voting.title = title
+            voting.description = description
+            voting.voting_type = voting_type
+            voting.save()
+            
+            # Обновляем варианты если нужно
+            if voting_type in ['single', 'multiple']:
+                # Удаляем старые варианты
+                voting.choices.all().delete()
+                
+                # Создаём новые
+                if choices_text:
+                    for line in choices_text.split('\n'):
+                        text = line.strip()
+                        if text:
+                            Choice.objects.create(voting=voting, text=text)
+            else:
+                # Для yesno и rating удаляем варианты если были
+                voting.choices.all().delete()
+            
+            messages.success(request, 'Голосование обновлено!')
+            return redirect('votes:voting_detail', voting_id=voting.id)
+    
+    # Для GET запроса - показываем форму с текущими данными
+    choices_for_form = ''
+    if voting.voting_type in ['single', 'multiple']:
+        choices_for_form = '\n'.join([c.text for c in voting.choices.all()])
+    
+    context = {
+        'voting': voting,
+        'is_edit': True,
+        'choices_text': choices_for_form,
+    }
+    
+    return render(request, 'votes/create_voting.html', context)

@@ -154,5 +154,16 @@
         <p>Количество вариантов: {{ voting.choices.count }}</p>
         <p>Количество голосов: {{ voting.votes.count }}</p>
     </div>
+<hr>
+<div style="margin-top: 30px;">
+    <a href="{% url 'votes:edit_voting' voting.id %}" 
+       style="background: #ff9800; color: white; padding: 10px 15px; text-decoration: none; display: inline-block;">
+        ✏️ Редактировать это голосование
+    </a>
+    <a href="{% url 'votes:home' %}" style="margin-left: 10px;">
+        ← К списку голосований
+    </a>
+</div>
 </body>
+
 </html>
