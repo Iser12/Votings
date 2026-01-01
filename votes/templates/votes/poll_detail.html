@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ voting.title }}</title>
+    <style>
+        body { font-family: Arial; margin: 40px; }
+        .success { color: green; }
+        .results { background: #f5f5f5; padding: 15px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <h1>{{ voting.title }}</h1>
+    <p>{{ voting.description }}</p>
+    <small>
+        Тип: {{ voting.get_voting_type_display }} | 
+        Создал: {{ voting.created_by.username }}
+    </small>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <p class="success">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+    
+    <h2>Проголосовать:</h2>
+    
+    <form method="post" action="{% url 'votes:vote' voting.id %}">
+        {% csrf_token %}
+        
+        {% if voting.voting_type == 'yesno' %}
+            <p>Выберите:</p>
+            <label><input type="radio" name="choice" value="yes" required> Да</label><br>
+            <label><input type="radio" name="choice" value="no" required> Нет</label>
+        
+        {% elif voting.voting_type == 'single' %}
+            <p>Выберите один вариант:</p>
+            {% for choice in voting.choices.all %}
+                <label>
+                    <input type="radio" name="choice" value="{{ choice.id }}" required>
+                    {{ choice.text }}
+                </label><br>
+            {% endfor %}
+        
+        {% elif voting.voting_type == 'multiple' %}
+            <p>Выберите один или несколько вариантов:</p>
+            {% for choice in voting.choices.all %}
+                <label>
+                    <input type="checkbox" name="choices" value="{{ choice.id }}">
+                    {{ choice.text }}
+                </label><br>
+            {% endfor %}
+        
+        {% elif voting.voting_type == 'rating' %}
+            <p>Оцените от 1 до 5:</p>
+            {% for i in "12345" %}
+                <label>
+                    <input type="radio" name="rating" value="{{ i }}" required>
+                    {{ i }}
+                </label>
+            {% endfor %}
+        {% endif %}
+        
+        <br><br>
+        <button type="submit">✅ Проголосовать</button>
+    </form>
+    
+    {% if results %}
+        <div class="results">
+            <h3>Результаты:</h3>
+            <p>✅ Да: {{ results.yes }}</p>
+            <p>❌ Нет: {{ results.no }}</p>
+            <p>📊 Всего голосов: {{ results.total }}</p>
+        </div>
+    {% endif %}
+    
+    <br>
+    <a href="{% url 'votes:home' %}">← Назад к списку голосований</a>
+</body>
+</html>
