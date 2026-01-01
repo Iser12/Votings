@@ -18,11 +18,11 @@ class SingleChoiceForm(forms.Form):
     )
     
     def __init__(self, *args, **kwargs):
-        voting = kwargs.pop('voting', None)  # ← voting, а не poll
+        voting = kwargs.pop('voting', None)
         super().__init__(*args, **kwargs)
         
         if voting:
-            self.fields['choice'].queryset = Choice.objects.filter(voting=voting)  # ← voting
+            self.fields['choice'].queryset = Choice.objects.filter(voting=voting)
 
 class MultipleChoiceForm(forms.Form):
     """Форма для выбора нескольких вариантов"""
@@ -34,11 +34,11 @@ class MultipleChoiceForm(forms.Form):
     )
     
     def __init__(self, *args, **kwargs):
-        voting = kwargs.pop('voting', None)  # ← voting
+        voting = kwargs.pop('voting', None)
         super().__init__(*args, **kwargs)
         
         if voting:
-            self.fields['choices'].queryset = Choice.objects.filter(voting=voting)  # ← voting
+            self.fields['choices'].queryset = Choice.objects.filter(voting=voting)
 
 class RatingForm(forms.Form):
     """Форма для оценки 1-5"""

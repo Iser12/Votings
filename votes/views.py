@@ -37,7 +37,7 @@ def voting_detail(request, voting_id):
     })
 
 def vote(request, voting_id):
-    """Обработка голоса - БЕЗ ФОРМ"""
+    """Обработка голоса"""
     if request.method != 'POST':
         return redirect('votes:voting_detail', voting_id=voting_id)
     
@@ -97,7 +97,7 @@ def vote(request, voting_id):
     return redirect('votes:voting_detail', voting_id=voting_id)
 
 def create_voting(request):
-    """Создание нового голосования - ПРОСТАЯ РАБОЧАЯ ВЕРСИЯ"""
+    """Создание нового голосования"""
     if request.method == 'POST':
         # Получаем данные
         title = request.POST.get('title', '').strip()
@@ -139,7 +139,7 @@ def create_voting(request):
     # Показываем форму
     return render(request, 'votes/create_voting.html')
 def edit_voting(request, voting_id):
-    """Редактирование голосования - БЕЗ ПРОВЕРКИ АВТОРИЗАЦИИ"""
+    """Редактирование голосования"""
     voting = get_object_or_404(Voting, id=voting_id)
     
     if request.method == 'POST':
