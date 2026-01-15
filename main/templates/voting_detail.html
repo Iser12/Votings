@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Голосование: {{ voting.title }} - VOTINGS</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f5f5f5;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: white;
+            border-bottom: 1px solid #ccc;
+        }
+
+        .menu-icon {
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        h1 {
+            margin: 0;
+            color: #333;
+        }
+
+        main {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .voting-card {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 30px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .voting-title {
+            font-size: 28px;
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .voting-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .options {
+            margin-bottom: 30px;
+        }
+
+        .option {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option:hover {
+            border-color: #3498db;
+            background: #f8f9fa;
+        }
+
+        .option.selected {
+            border-color: #3498db;
+            background: #e3f2fd;
+        }
+
+        .option-text {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .option-votes {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .vote-btn {
+            width: 100%;
+            padding: 15px;
+            background: #f5f5f5;
+            border: 1px solid #ccc;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .vote-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .vote-btn:disabled {
+            background: #95a5a6;
+            color: white;
+            cursor: not-allowed;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .action-btn {
+            padding: 12px 25px;
+            border: 1px solid #ccc;
+            background: #f5f5f5;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        .favorite-btn:hover {
+            background: #ffeb3b;
+        }
+
+        .report-btn:hover {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .results {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid #eee;
+        }
+
+        .result-item {
+            margin-bottom: 15px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #3498db;
+        }
+
+        .voting-info {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-top: 20px;
+            border: 1px solid #eee;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .info-label {
+            color: #666;
+        }
+
+        .info-value {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .message {
+            padding: 10px;
+            margin: 10px 0;
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="menu-icon" onclick="toggleMenu()">☰</div>
+        <a href="{% url 'voting_list' %}" style="text-decoration: none; color: inherit;">
+            <h1>VOTINGS</h1>
+        </a>
+        <div style="width: 24px;"></div>
+    </header>
+
+    <main>
+        <div class="voting-card">
+            <h2 class="voting-title">{{ voting.title }}</h2>
+
+            {% if voting.description %}
+            <div class="voting-description">
+                {{ voting.description }}
+            </div>
+            {% endif %}
+
+            <div class="options">
+                {% for option in voting.options %}
+                <div class="option" onclick="selectOption(this)" data-id="{{ option.id }}">
+                    <div class="option-text">{{ option.text }}</div>
+                    <div class="option-votes">{{ option.votes }} голосов</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <button class="vote-btn" onclick="submitVote()" id="voteButton">
+                Проголосовать
+            </button>
+
+            <div class="results" id="results" style="display: none;">
+                <h3 style="margin-top: 0;">Результаты:</h3>
+                {% for option in voting.options %}
+                <div class="result-item">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>{{ option.text }}</span>
+                        <span>{{ option.percentage }}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ option.percentage }}%;"></div>
+                    </div>
+                    <div style="font-size: 14px; color: #666; margin-top: 5px;">
+                        {{ option.votes }} голосов
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="actions">
+                <button class="action-btn favorite-btn" onclick="toggleFavorite()">
+                    <span id="favoriteIcon">☆</span>
+                    <span id="favoriteText">В избранное</span>
+                </button>
+
+                <button class="action-btn report-btn" onclick="showReport()">
+                    (!) Пожаловаться
+                </button>
+            </div>
+
+            <div class="voting-info">
+                <div class="info-row">
+                    <span class="info-label">Всего голосов:</span>
+                    <span class="info-value">{{ voting.total_votes }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Статус:</span>
+                    <span class="info-value">{{ voting.status }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Автор:</span>
+                    <span class="info-value">{{ voting.author }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Создано:</span>
+                    <span class="info-value">{{ voting.created_date }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Завершится:</span>
+                    <span class="info-value">{{ voting.end_date }}</span>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
