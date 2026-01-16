@@ -19,5 +19,6 @@ from django.urls import path
 import main.views
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('profile/', view=main.views.profile_link)
+    path('profile/', view=main.views.profile_link),
+    path('results/', view=main.views.results_link)
 ]
