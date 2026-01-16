@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+    {% for voting in votings %}
+        <h1>{{voting.title}}</h1>
+        <p>{{voting.description}}</p>
+        <p>{{voting.votes_count}}</p>
+        <p>{{voting.get_status_display}}</p>
+    {% empty %}
+            <h1>Нет голосований</h1>
+    {% endfor %}
+</body>
+</html>
