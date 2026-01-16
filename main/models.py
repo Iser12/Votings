@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
-
+from django.conf import settings
 from django.shortcuts import render
 
 
@@ -160,13 +160,13 @@ class Complaint(models.Model):
     )
 
     poll = models.ForeignKey(
-        'polls.Poll',
+        'main.Poll',
         on_delete=models.CASCADE,
         related_name='complaints'
     )
 
     vote = models.ForeignKey(
-        'polls.Vote',
+        'main.Vote',
         on_delete=models.CASCADE,
         null=True,
         blank=True,
