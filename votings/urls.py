@@ -17,9 +17,14 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 import main.views
+from votes import views
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('profile/', view=main.views.profile_link),
     path('votes/', include('votes.urls')),
-    path('results/', view=main.views.results_link)
+    path('results/', view=main.views.results_link),
+    path('', views.available_votings, name='available_votings'),
+    path('voting/<int:voting_id>/', views.voting_detail, name='voting_detail'),
+    path('favorites/<int:voting_id>/', views.favorites, name='favorites'),
 ]

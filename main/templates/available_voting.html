@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Доступные голосования</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #ccc;
+            background: #f8f9fa;
+        }
+
+        .voting-item {
+            border: 1px solid #ddd;
+            margin: 20px;
+            padding: 20px;
+            position: relative;
+            min-height: 120px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .voting-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .voting-title {
+            margin-top: 0;
+            color: #333;
+            font-size: 24px;
+        }
+
+        .votes-count {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            font-size: 18px;
+            color: #666;
+        }
+
+        .favorite-btn {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            font-size: 24px;
+            width: 40px;
+            height: 40px;
+            border: 1px solid #ccc;
+            background: #f5f5f5;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .favorite-btn:hover {
+            background: #e0e0e0;
+            transform: scale(1.1);
+        }
+
+        .favorite-btn:active {
+            background: #ffeb3b;
+            transform: scale(0.95);
+        }
+
+        .created-date {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: #888;
+            font-size: 14px;
+        }
+
+        .no-votings {
+            text-align: center;
+            font-size: 18px;
+            color: #666;
+            padding: 40px;
+        }
+
+        .messages {
+            padding: 10px 20px;
+        }
+
+        .message {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div style="font-size: 24px; cursor: pointer;">☰</div>
+        <h1 style="margin: 0; color: #2c3e50;">VOTINGS</h1>
+    </header>
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="message">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <main>
+        {% for voting in votings_list %}
+        <div class="voting-item">
+            <h2 class="voting-title">{{ voting.title }}</h2>
+
+            {% if voting.description %}
+            <p style="color: #555; margin: 10px 0; max-width: 80%;">
+                {{ voting.description|truncatewords:25 }}
+            </p>
+            {% endif %}
+
+            <div class="votes-count">
+                {{ voting.votes_count }}
+                {% if voting.votes_count == 1 %}
+                    голос
+                {% elif 2 <= voting.votes_count and voting.votes_count <= 4 %}
+                    голоса
+                {% else %}
+                    голосов
+                {% endif %}
+            </div>
+
+            <form method="post" action="{% url 'favorites' voting.id %}">
+                {% csrf_token %}
+                <button type="submit" class="favorite-btn" title="Добавить в избранное">
+                    +
+                </button>
+            </form>
+
+            <div class="created-date">
+                Создано: {{ voting.created_at|date:"d.m.Y" }}
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-votings">
+            <p>Пока нет доступных голосований</p>
+            <p style="font-size: 16px; color: #888; margin-top: 10px;">
+                Добавьте голосования через админ-панель
+            </p>
+        </div>
+        {% endfor %}
+    </main>
+</body>
+</html>
