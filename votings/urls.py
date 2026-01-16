@@ -24,6 +24,7 @@ urlpatterns = [
     path('profile/', view=main.views.profile_link),
     path('votes/', include('votes.urls')),
     path('results/', view=main.views.results_link),
+    path('edit_poll/', view=main.views.edit_poll, name='edit_poll'),
     #path('', views.available_votings, name='available_votings'),
     path('voting/<int:voting_id>/', views.voting_detail, name='voting_detail'),
     #path('favorites/<int:voting_id>/', views.favorites, name='favorites'),

@@ -1,7 +1,37 @@
 from django.shortcuts import render, redirect
 from django.http import HttpRequest, HttpResponse, JsonResponse
-from .models import Voting
+from .models import Voting, Poll, PollOption
 
+
+def edit_poll(request):
+    if request.method == "POST":
+        title = request.POST.get("title")
+        description = request.POST.get("description")
+        poll_type = request.POST.get("poll_type")
+        start_date = request.POST.get("start_date")
+        end_date = request.POST.get("end_date")
+        options = request.POST.getlist("options[]")
+
+        # создаём голосование
+        poll = Poll.objects.create(
+            title=title,
+            description=description,
+            poll_type=poll_type,
+            start_date=start_date or None,
+            end_date=end_date or None,
+        )
+
+        # создаём варианты (убираем пустые)
+        for option in options:
+            if option.strip():
+                PollOption.objects.create(
+                    poll=poll,
+                    text=option
+                )
+
+        return redirect("edit_poll")
+
+    return render(request, "edit_poll.html")
 
 def profile_link(request: HttpRequest):
     return render(request=request, template_name="profile.html")
