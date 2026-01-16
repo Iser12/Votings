@@ -1,0 +1,8 @@
+SELECT
+    po.id,
+    po.option_text,
+    COUNT(v.id) as votes_count
+FROM poll_options po
+LEFT JOIN votes v ON po.id = v.option_id
+WHERE po.poll_id = 1 -- ID конкретного опроса
+GROUP BY po.id;
