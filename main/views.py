@@ -1,8 +1,32 @@
 from django.shortcuts import render, redirect
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from .models import Voting
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
 
 
+
+def register_view(request):
+    form = UserCreationForm(request.POST or None)
+    if form.is_valid():
+        form.save()
+        return redirect('login')
+    return render(request, 'auth/register.html', {'form': form})
+
+
+@login_required
+def profile_view(request):
+    return render(request, 'profile.html')
+
+def api_profile(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({'error': 'unauthorized'}, status=401)
+
+    return JsonResponse({
+        'username': request.user.username,
+        'email': request.user.email
+    })
 def profile_link(request: HttpRequest):
     return render(request=request, template_name="profile.html")
 

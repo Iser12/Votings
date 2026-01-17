@@ -1,30 +1,28 @@
-"""
-URL configuration for votings project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/5.2/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
 from django.contrib import admin
 from django.urls import path, include
-import main.views
-from votes import views
+from django.contrib.auth import views as auth_views
+
+import main.views as main_views
+from votes import views as vote_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('profile/', view=main.views.profile_link),
+
+    # auth
+    path('login/', auth_views.LoginView.as_view(template_name='auth/login.html'), name='login'),
+    path('logout/', auth_views.LogoutView.as_view(next_page='login'), name='logout'),
+    path('register/', main_views.register_view, name='register'),
+
+    # pages
+    path('profile/', main_views.profile_view, name='profile'),
+    path('results/', main_views.results_link, name='results'),
+
+    # api
+    path('api/profile/', main_views.api_profile, name='api_profile'),
+
+    # existing
     path('votes/', include('votes.urls')),
-    path('results/', view=main.views.results_link),
-    #path('', views.available_votings, name='available_votings'),
-    path('voting/<int:voting_id>/', views.voting_detail, name='voting_detail'),
-    #path('favorites/<int:voting_id>/', views.favorites, name='favorites'),
+    path('voting/<int:voting_id>/', vote_views.voting_detail, name='voting_detail'),
+    path('', vote_views.home, name='home'),
+
 ]
