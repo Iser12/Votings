@@ -40,3 +40,17 @@
    alert('Пароль изменен успешно!');
    this.reset();
  });
+const status = document.getElementById("status");
+const usernameEl = document.getElementById("username");
+
+function setError(msg) {
+  if (status) status.innerText = "Ошибка: " + msg;
+}
+
+fetch('/api/profile/')
+  .then(r => r.json())
+  .then(data => {
+    if (usernameEl) usernameEl.innerText = data.username;
+  })
+  .catch(() => setError("Не удалось загрузить профиль"));
+

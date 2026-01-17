@@ -18,7 +18,7 @@
         <nav>
           <ul>
             <li>
-              <a href="#">Главная</a>
+              <a href="/">Главная</a>
             </li>
             <li>
               <a href="#">Голосования</a>
@@ -29,7 +29,7 @@
           </ul>
         </nav>
         <div class="user-info">
-          <a href="#" class="auth-btn">Выйти</a>
+          <a href="{% url 'logout' %}" class="auth-btn">Выйти</a>
         </div>
       </div>
     </header>
@@ -40,6 +40,7 @@
         <div class="account-header">
           <h2>Личный кабинет</h2>
           <p>Управление вашим профилем и участием в голосованиях</p>
+          <div id="status"></div>
         </div>
 
         <div class="account-layout">
@@ -47,8 +48,8 @@
           <div class="account-sidebar">
             <div class="user-profile">
               <div class="profile-avatar">ИП</div>
-              <div class="profile-name">Иван Петров</div>
-              <div class="profile-email">ivan.petrov@example.com</div>
+              <div class="profile-name" id="username">{{ request.user.username }}</div>
+              <div class="profile-email">{{ request.user.email }}</div>
             </div>
 
             <ul class="sidebar-menu">
@@ -73,6 +74,7 @@
             <div class="content-section active" id="profile-section">
               <h3 class="section-title">Личные данные</h3>
               <form id="profileForm" method="post">
+                {% csrf_token %}
                 <div class="form-row">
                   <div class="form-group">
                     <label for="firstName">Имя *</label>
@@ -101,6 +103,7 @@
             <div class="content-section" id="security-section">
               <h3 class="section-title">Безопасность</h3>
               <form id="securityForm" method="post">
+                {% csrf_token %}
                 <div class="form-group">
                   <label for="currentPassword">Текущий пароль *</label>
                   <div class="password-input">
