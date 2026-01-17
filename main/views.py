@@ -1,5 +1,10 @@
 from django.shortcuts import render, redirect
-from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
+
+from .models import Voting, Poll, PollOption
+<<<<<<< HEAD
 from .models import Voting
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.decorators import login_required
@@ -27,6 +32,41 @@ def api_profile(request):
         'username': request.user.username,
         'email': request.user.email
     })
+=======
+from .models import Voting, Poll, PollOption
+
+
+def edit_poll(request):
+    if request.method == "POST":
+        title = request.POST.get("title")
+        description = request.POST.get("description")
+        poll_type = request.POST.get("poll_type")
+        start_date = request.POST.get("start_date")
+        end_date = request.POST.get("end_date")
+        options = request.POST.getlist("options[]")
+
+        # создаём голосование
+        poll = Poll.objects.create(
+            title=title,
+            description=description,
+            poll_type=poll_type,
+            start_date=start_date or None,
+            end_date=end_date or None,
+        )
+
+        # создаём варианты (убираем пустые)
+        for option in options:
+            if option.strip():
+                PollOption.objects.create(
+                    poll=poll,
+                    text=option
+                )
+
+        return redirect("edit_poll")
+
+    return render(request, "edit_poll.html")
+
+>>>>>>> origin/develop
 def profile_link(request: HttpRequest):
     return render(request=request, template_name="profile.html")
 

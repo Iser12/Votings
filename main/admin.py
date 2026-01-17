@@ -1,14 +1,24 @@
 from django.contrib import admin
-from .models import Complaint, Poll, Option, Vote
-from .models import *
-from .models import Voting
+from .models import Complaint, Poll, PollOption, Vote, Voting
 
 
 admin.site.register(Voting)
-admin.site.register(Poll)
-admin.site.register(Option)
 admin.site.register(Vote)
 
+
+class PollOptionInline(admin.TabularInline):
+    model = PollOption
+    extra = 1
+
+@admin.register(Poll)
+class PollAdmin(admin.ModelAdmin):
+    list_display = ("title", "poll_type", "start_date", "end_date", "created_at")
+    inlines = [PollOptionInline]
+
+
+@admin.register(PollOption)
+class PollOptionAdmin(admin.ModelAdmin):
+    list_display = ("text", "poll")
 
 @admin.register(Complaint)
 class ComplaintAdmin(admin.ModelAdmin):

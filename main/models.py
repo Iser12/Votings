@@ -3,9 +3,6 @@ from django.contrib.auth.models import User
 from django.conf import settings
 from django.shortcuts import render
 
-
-# Create your views here
-
 class Poll(models.Model):
     """Базовая модель любого голосования."""
 
@@ -31,8 +28,8 @@ class Poll(models.Model):
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
-    start_time = models.DateTimeField(null=True, blank=True)
-    end_time = models.DateTimeField(null=True, blank=True)
+    start_date = models.DateField(null=True, blank=True)
+    end_date = models.DateField(null=True, blank=True)
 
     can_anonymous = models.BooleanField(default=False)
     can_change_vote = models.BooleanField(default=False)
@@ -42,7 +39,7 @@ class Poll(models.Model):
 
     class Meta:
         indexes = [
-            models.Index(fields=['status', 'end_time']),
+            models.Index(fields=['status', 'end_date']),
             models.Index(fields=['owner', 'created_at']),
         ]
 
@@ -61,7 +58,7 @@ class Poll(models.Model):
     )
 
 
-class Option(models.Model):
+class PollOption(models.Model):
     """Основной класс варианта выбора"""
 
     poll = models.ForeignKey(
@@ -102,7 +99,7 @@ class Vote(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='votes')
 
     option = models.ForeignKey(
-        Option,
+        PollOption,
         on_delete=models.CASCADE,
         null=True,
         blank=True,

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Создать голосование</title>
+</head>
+<body>
+    <h1>Создать новое голосование</h1>
+    <form method="post">
+        {% csrf_token %}
+        <p>
+            <label>
+                Название:<br>
+                <input type="text" name="title" required>
+            </label>
+        </p>
+
+        <p>
+            <label>
+                Описание:<br>
+                <textarea name="description"></textarea>
+            </label>
+        </p>
+
+        <p>
+            <label>
+                Тип голосования:<br>
+                <select name="poll_type">
+                    <option value="single">Один вариант</option>
+                    <option value="multiple">Несколько вариантов</option>
+                </select>
+            </label>
+        </p>
+
+        <p>
+            <label>
+                Дата начала:<br>
+                <input type="date" name="start_date">
+            </label>
+        </p>
+
+        <p>
+            <label>
+                Дата конца:<br>
+                <input type="date" name="end_date">
+            </label>
+        </p>
+
+        <p>
+            Варианты ответа:<br>
+            <input type="text" name="options[]" placeholder="Вариант 1"><br>
+            <input type="text" name="options[]" placeholder="Вариант 2"><br>
+            <input type="text" name="options[]" placeholder="Вариант 3">
+        </p>
+
+        <button type="submit">Сохранить</button>
+    </form>
+</body>
+</html></content>
+<parameter name="filePath">c:\Votings1\votings1\templates\edit_poll.html
