@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Результаты поиска</title>
+</head>
+<body>
+    <h1>Результаты поиска по запросу: "{{ query }}"</h1>
+    {% for voting in votings %}
+        <div>
+            <h2><a href="{% url 'voting_detail' voting.id %}">{{ voting.title }}</a></h2>
+            <p>{{ voting.description }}</p>
+            <p>Тип: {{ voting.get_voting_type_display }}</p>
+            <p>Активно: {{ voting.is_active|yesno:"Да,Нет" }}</p>
+        </div>
+    {% empty %}
+        <p>По вашему запросу ничего не найдено.</p>
+    {% endfor %}
+</body>
+</html>

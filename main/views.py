@@ -1,6 +1,8 @@
 from django.shortcuts import render, redirect
 from django.http import HttpRequest, HttpResponse, JsonResponse
-from .models import Voting, Poll, PollOption
+from django.db.models import Q
+from .models import Voting
+from votes.models import Voting as VotesVoting
 
 
 def edit_poll(request):
@@ -156,3 +158,14 @@ def change_status(voting_id, new_status):
             'success': False,
             'message': f'У голосования не может быть статуса {new_status}'
         }
+
+def search_votings(request):
+    query = request.GET.get('q', '')
+    if query:
+        votings = VotesVoting.objects.filter(
+            Q(title__icontains=query) | Q(description__icontains=query)
+        ).order_by('-created_at')
+    else:
+        votings = []
+    
+    return render(request, 'search_results.html', {'votings': votings, 'query': query})
