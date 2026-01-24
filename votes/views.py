@@ -2,8 +2,24 @@ from django.contrib.auth.models import User
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from .models import Voting, Vote, Choice
+from .models import Voting, Vote, Choice, Favorite
 import traceback
+
+
+def available_votings(request):
+    votings = Voting.objects.filter(is_active=True).order_by('-created_at')
+    if request.user.is_authenticated:
+        favorite_ids = Favorite.objects.filter(user=request.user).values_list('voting_id', flat=True)
+        for voting in votings:
+            voting.is_favorite = voting.id in favorite_ids
+    else:
+        for voting in votings:
+            voting.is_favorite = False
+
+    context = {
+        'votings_list': votings,
+    }
+    return render(request, 'available_voting.html', context)
 
 def home(request):
     """Главная страница со списком голосований"""
@@ -193,3 +209,24 @@ def edit_voting(request, voting_id):
     }
     
     return render(request, 'votes/create_voting.html', context)
+
+
+@login_required
+def favorites(request, voting_id):
+    """Добавление/удаление из избранного"""
+    if request.method == 'POST':
+        voting = get_object_or_404(Voting, id=voting_id)
+
+        # Проверяем, есть ли уже в избранном
+        favorite_exists = Favorite.objects.filter(user=request.user, voting=voting).exists()
+
+        if favorite_exists:
+            # Удаляем из избранного
+            Favorite.objects.filter(user=request.user, voting=voting).delete()
+            messages.success(request, 'Голосование удалено из избранного')
+        else:
+            # Добавляем в избранное
+            Favorite.objects.create(user=request.user, voting=voting)
+            messages.success(request, 'Голосование добавлено в избранное')
+
+    return redirect('available_votings')

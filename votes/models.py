@@ -55,3 +55,17 @@ class Vote(models.Model):
     #def __str__(self):
         #return f"{self.user.username} -> {self.poll.title}"
         pass
+
+class Favorite(models.Model):
+    """Модель для избранных голосований"""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name="Пользователь")
+    voting = models.ForeignKey('Voting', on_delete=models.CASCADE, verbose_name="Голосование")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Добавлено")
+
+    class Meta:
+        unique_together = ['user', 'voting']
+        verbose_name = "Избранное"
+        verbose_name_plural = "Избранные"
+
+    def __str__(self):
+        return f"{self.user.username} - {self.voting.title}"
