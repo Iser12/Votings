@@ -1,23 +1,20 @@
 from django.contrib import admin
 from django.urls import path, include
-from django.contrib.auth import views as auth_views
+from django.contrib.auth import views as django_auth_views
 
 import main.views as main_views
 from votes import views as vote_views
 from django.conf import settings
 from django.conf.urls.static import static
-
-import main.views
 from main import auth_views
-from votes import views as votes_views
 
 
 urlpatterns = [
     path('admin/', admin.site.urls),
 
     # auth
-    path('login/', auth_views.LoginView.as_view(template_name='auth/login.html'), name='login'),
-    path('logout/', auth_views.LogoutView.as_view(next_page='login'), name='logout'),
+    path('login/', django_auth_views.LoginView.as_view(template_name='auth/login.html'), name='login'),
+    path('logout/', django_auth_views.LogoutView.as_view(next_page='login'), name='logout'),
     path('register/', main_views.register_view, name='register'),
 
     # pages
@@ -40,9 +37,9 @@ urlpatterns = [
     path('edit_poll/', main_views.edit_poll, name='edit_poll'),
     path('search/', main_views.search_votings, name='search_votings'),
 
-    #path('', views.available_votings, name='available_votings'),
-    #path('voting/<int:voting_id>/', views.voting_detail, name='voting_detail'),
-    #path('favorites/<int:voting_id>/', views.favorites, name='favorites'),
+    # path('', views.available_votings, name='available_votings'),
+    # path('voting/<int:voting_id>/', views.voting_detail, name='voting_detail'),
+    # path('favorites/<int:voting_id>/', views.favorites, name='favorites'),
 ]
 
 if settings.DEBUG:
