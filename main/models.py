@@ -1,10 +1,33 @@
-from django.db import models
-from django.contrib.auth.models import User
+from __future__ import annotations
+
 from django.conf import settings
-from django.shortcuts import render
+from django.contrib.auth.models import User
+from django.db import models
+
+
+class Voting(models.Model):
+    """Учебная модель голосования из app `main`.
+
+    ВАЖНО: в app `votes` есть отдельная модель Voting — это другой блок.
+    """
+
+    voting_choices = (
+        ('active', 'Активное'),
+        ('finished', 'Завершено'),
+        ('draft', 'Черновик'),
+    )
+
+    title = models.CharField('Название', max_length=200)
+    description = models.TextField('Описание')
+    votes_count = models.PositiveIntegerField('Количество голосов', default=0)
+    status = models.CharField('Статус', choices=voting_choices, default='draft', max_length=20)
+
+    def __str__(self) -> str:
+        return self.title
+
 
 class Poll(models.Model):
-    """Базовая модель любого голосования."""
+    """Базовая модель голосования (используется в edit_poll)."""
 
     class Status(models.TextChoices):
         DRAFT = 'draft', 'Черновик'
@@ -42,13 +65,11 @@ class Poll(models.Model):
             models.Index(fields=['status', 'end_date']),
             models.Index(fields=['owner', 'created_at']),
         ]
-
         ordering = ['-created_at']
 
     class PollType(models.TextChoices):
         SINGLE_CHOICE = 'single', 'Один вариант из списка'
         MULTIPLE_CHOICE = 'multiple', 'Несколько вариантов из списка'
-        # DISCRETE_RANGE = 'discrete', 'Дискретный диапазон (1-5)'
         BIN_CHOICE = 'binary', 'Да/Нет'
 
     poll_type = models.CharField(
@@ -57,9 +78,12 @@ class Poll(models.Model):
         default=PollType.SINGLE_CHOICE
     )
 
+    def __str__(self) -> str:
+        return self.title
+
 
 class PollOption(models.Model):
-    """Основной класс варианта выбора"""
+    """Вариант ответа для Poll."""
 
     poll = models.ForeignKey(
         Poll,
@@ -68,19 +92,9 @@ class PollOption(models.Model):
     )
 
     text = models.CharField(max_length=50)
-    # description = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
-    value = models.IntegerField(
-        null=True,
-        blank=True,
-    )
-
-    # image = models.ImageField(
-    #     upload_to='poll_options/',
-    #     null=True,
-    #     blank=True
-    # )
+    value = models.IntegerField(null=True, blank=True)
 
     class Meta:
         ordering = ['created_at']
@@ -91,9 +105,12 @@ class PollOption(models.Model):
             )
         ]
 
+    def __str__(self) -> str:
+        return self.text
+
 
 class Vote(models.Model):
-    """Коасс связи голосований и пользователя"""
+    """Голос пользователя в Poll."""
 
     poll = models.ForeignKey(Poll, on_delete=models.CASCADE, related_name='votes')
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='votes')
@@ -127,16 +144,15 @@ class Vote(models.Model):
             )
         ]
 
-    def __str__(self):
-        if self.poll.poll_type == Poll.PollType.BINARY:
-            return f"{self.user} → {dict(self.BINARY_CHOICES).get(self.binary_choice)}"
+    def __str__(self) -> str:
+        if self.poll.poll_type == Poll.PollType.BIN_CHOICE:
+            mapping = dict(self.BINARY_CHOICES)
+            return f"{self.user} → {mapping.get(self.binary_choice, '—')}"
         return f"{self.user} → {self.option.text if self.option else '—'}"
 
 
 class Complaint(models.Model):
-    """
-    Жалоба пользователя на голосование или голос
-    """
+    """Жалоба пользователя на голосование или голос."""
 
     class Status(models.TextChoices):
         NEW = 'new', 'Новая'
@@ -170,11 +186,7 @@ class Complaint(models.Model):
         related_name='complaints'
     )
 
-    reason = models.CharField(
-        max_length=20,
-        choices=Reason.choices
-    )
-
+    reason = models.CharField(max_length=20, choices=Reason.choices)
     comment = models.TextField(blank=True)
 
     status = models.CharField(
@@ -193,25 +205,36 @@ class Complaint(models.Model):
             models.Index(fields=['poll', 'status']),
         ]
 
-    def __str__(self):
+    def __str__(self) -> str:
         target = f"vote #{self.vote_id}" if self.vote else f"poll #{self.poll_id}"
         return f"Complaint ({self.status}) by {self.user} on {target}"
 
-class Voting(models.Model):
-    voting_choices = (
-        ('active', 'Активное'),
-        ('finished', 'Завершено'),
-        ('draft', 'Черновик'),
-    )
 
-    title = models.CharField('Название')
-    description = models.TextField('Описание')
-    votes_count = models.PositiveIntegerField('Количество голосов', default=0)
-    status = models.CharField(
-        'Статус',
-        choices=voting_choices,
-        default='draft'
-    )
+class UserProfile(models.Model):
+    """Расширение профиля пользователя (аватар, телефон и т.д.)."""
 
-    def __str__(self):
-        return self.title
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
+    phone = models.CharField(max_length=32, blank=True)
+    avatar = models.ImageField(upload_to='avatars/', null=True, blank=True)
+
+    def __str__(self) -> str:
+        return f"Profile of {self.user.username}"
+
+
+class PasswordResetCode(models.Model):
+    """Одноразовый код для сброса пароля (двухшаговый флоу)."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='password_reset_codes')
+    code = models.CharField(max_length=6)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    is_used = models.BooleanField(default=False)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=['user', 'code', 'is_used']),
+            models.Index(fields=['expires_at']),
+        ]
+
+    def __str__(self) -> str:
+        return f"ResetCode({self.user.username}, used={self.is_used})"

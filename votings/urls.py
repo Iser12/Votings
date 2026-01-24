@@ -4,6 +4,13 @@ from django.contrib.auth import views as auth_views
 
 import main.views as main_views
 from votes import views as vote_views
+from django.conf import settings
+from django.conf.urls.static import static
+
+import main.views
+from main import auth_views
+from votes import views as votes_views
+
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -18,7 +25,13 @@ urlpatterns = [
     path('results/', main_views.results_link, name='results'),
 
     # api
-    path('api/profile/', main_views.api_profile, name='api_profile'),
+    path('api/auth/register/', auth_views.api_register, name='api_register'),
+    path('api/auth/login/', auth_views.api_login, name='api_login'),
+    path('api/auth/logout/', auth_views.api_logout, name='api_logout'),
+    path('api/profile/', auth_views.api_profile, name='api_profile'),
+    path('api/profile/avatar/', auth_views.api_avatar_upload, name='api_avatar_upload'),
+    path('api/auth/password-reset/request/', auth_views.api_password_reset_request, name='api_password_reset_request'),
+    path('api/auth/password-reset/confirm/', auth_views.api_password_reset_confirm, name='api_password_reset_confirm'),
 
     # existing
     path('votes/', include('votes.urls')),
@@ -31,3 +44,6 @@ urlpatterns = [
     #path('voting/<int:voting_id>/', views.voting_detail, name='voting_detail'),
     #path('favorites/<int:voting_id>/', views.favorites, name='favorites'),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

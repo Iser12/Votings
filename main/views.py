@@ -1,3 +1,4 @@
+from django.http import HttpRequest
 from django.shortcuts import render, redirect
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.decorators import login_required
@@ -31,42 +32,37 @@ def api_profile(request):
 
 
 
-def edit_poll(request):
+def edit_poll(request: HttpRequest):
+    """Старая учебная форма создания Poll (оставил как было, но без лишнего)."""
     if request.method == "POST":
-        title = request.POST.get("title")
-        description = request.POST.get("description")
-        poll_type = request.POST.get("poll_type")
-        start_date = request.POST.get("start_date")
-        end_date = request.POST.get("end_date")
+        title = (request.POST.get("title") or "").strip()
+        description = (request.POST.get("description") or "").strip()
+        poll_type = (request.POST.get("poll_type") or "").strip()
+        start_date = request.POST.get("start_date") or None
+        end_date = request.POST.get("end_date") or None
         options = request.POST.getlist("options[]")
 
-        # создаём голосование
         poll = Poll.objects.create(
             title=title,
             description=description,
             poll_type=poll_type,
-            start_date=start_date or None,
-            end_date=end_date or None,
+            start_date=start_date,
+            end_date=end_date,
         )
 
-        # создаём варианты (убираем пустые)
         for option in options:
-            if option.strip():
-                PollOption.objects.create(
-                    poll=poll,
-                    text=option
-                )
+            option = (option or "").strip()
+            if option:
+                PollOption.objects.create(poll=poll, text=option)
 
         return redirect("edit_poll")
 
     return render(request, "edit_poll.html")
 
 
-def profile_link(request: HttpRequest):
-    return render(request=request, template_name="profile.html")
-
 
 def results_link(request: HttpRequest):
+    """Демо-страница результатов (как в исходнике)."""
     polls = [
         {
             "name": "Выбор операционной системы",

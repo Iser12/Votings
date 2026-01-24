@@ -1,54 +1,47 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Система голосований</title>
-    <style>
-        body { font-family: Arial; margin: 40px; }
-        .voting { border: 1px solid #ddd; padding: 15px; margin: 10px 0; }
-        a { color: blue; text-decoration: none; }
-        a:hover { text-decoration: underline; }
-        .create-btn { 
-            background: #4CAF50; 
-            color: white; 
-            padding: 10px 20px; 
-            border-radius: 5px; 
-            display: inline-block;
-            margin-bottom: 20px;
-        }
-    </style>
-</head>
-<body>
-    <h1>📊 Прототип системы голосований</h1>
-    <p><em>Авторизация отключена для тестирования</em></p>
-    
-    <a class="create-btn" href="{% url 'votes:create_voting' %}">
-        ➕ Создать новое голосование
-    </a>
-    
-    <h2>Все голосования ({{ votings|length }}):</h2>
-    
-    {% for voting in votings %}
-        <div class="voting">
-            <h3>
-                <a href="{% url 'votes:voting_detail' voting.id %}">
-                    {{ forloop.counter }}. {{ voting.title }}
-                </a>
-            </h3>
-            <p>{{ voting.description|truncatechars:100 }}</p>
-            <small>
-                👤 Создал: {{ voting.created_by.username }} | 
-                📅 {{ voting.created_at|date:"d.m.Y H:i" }} | 
-                🏷️ {{ voting.get_voting_type_display }}
-            </small>
+{% extends 'base.html' %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+  <div style="margin-top:22px;">
+    <h1 class="h1">Система голосований</h1>
+    <p class="sub">Список всех голосований. Создание доступно только авторизованным.</p>
+
+    <div class="row" style="margin-bottom:14px;">
+      {% if user.is_authenticated %}
+        <a class="btn" href="{% url 'votes:create_voting' %}">➕ Создать голосование</a>
+      {% else %}
+        <a class="btn" href="{% url 'login_page' %}">Войти, чтобы создавать</a>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 12px;">Все голосования ({{ votings|length }})</h2>
+
+      {% for voting in votings %}
+        <div style="padding:12px 0; border-top:1px solid var(--border);">
+          {% if forloop.first %}<div style="border-top:0; padding-top:0;"></div>{% endif %}
+          <div class="row" style="justify-content:space-between;">
+            <div>
+              <a href="{% url 'votes:voting_detail' voting.id %}" style="font-weight:800; color:var(--text); text-decoration:none;">
+                {{ voting.title }}
+              </a>
+              <div class="help">{{ voting.description|default:''|truncatechars:120 }}</div>
+              <div class="help">
+                <span class="badge">{{ voting.get_voting_type_display }}</span>
+                <span style="margin-left:8px;">Создал: {{ voting.created_by.username }}</span>
+                <span style="margin-left:8px;">{{ voting.created_at|date:"d.m.Y H:i" }}</span>
+              </div>
+            </div>
+
+            {% if user.is_authenticated and voting.created_by_id == user.id %}
+              <div class="row">
+                <a class="btn btn-ghost" href="{% url 'votes:edit_voting' voting.id %}">✏️ Редактировать</a>
+              </div>
+            {% endif %}
+          </div>
         </div>
-    {% empty %}
-        <p>Пока нет голосований. Создайте первое!</p>
-    {% endfor %}
-    
-    <hr>
-    <p>
-        <a href="/admin/" target="_blank">Админка</a> | 
-        Тестовый пользователь: admin / ваш_пароль
-    </p>
-</body>
-</html>
+      {% empty %}
+        <div class="help">Пока нет голосований. {% if user.is_authenticated %}Создай первое 🙂{% else %}Авторизуйся, чтобы создать.{% endif %}</div>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

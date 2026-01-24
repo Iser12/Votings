@@ -18,10 +18,10 @@ class Migration(migrations.Migration):
             name='Voting',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('title', models.CharField(verbose_name='Название')),
+                ('title', models.CharField(max_length=200, verbose_name='Название')),
                 ('description', models.TextField(verbose_name='Описание')),
                 ('votes_count', models.PositiveIntegerField(default=0, verbose_name='Количество голосов')),
-                ('status', models.CharField(choices=[('active', 'Активное'), ('finished', 'Завершено'), ('draft', 'Черновик')], default='draft', verbose_name='Статус')),
+                ('status', models.CharField(choices=[('active', 'Активное'), ('finished', 'Завершено'), ('draft', 'Черновик')], default='draft', verbose_name='Статус', max_length=20)),
             ],
         ),
         migrations.CreateModel(

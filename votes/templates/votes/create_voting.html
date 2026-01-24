@@ -1,81 +1,47 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>{% if is_edit %}Редактировать{% else %}Создать{% endif %} голосование</title>
-    <style>
-        body { font-family: Arial; margin: 40px; }
-        input, textarea, select { 
-            width: 100%; 
-            max-width: 500px; 
-            padding: 8px; 
-            margin: 5px 0 15px 0;
-        }
-        textarea { height: 100px; }
-        button { 
-            background: #4CAF50; 
-            color: white; 
-            padding: 10px 20px; 
-            border: none; 
-            cursor: pointer;
-        }
-        .field { margin-bottom: 20px; }
-    </style>
-</head>
-<body>
-    <h1>{% if is_edit %}✏️ Редактировать голосование{% else %}➕ Создать голосование{% endif %}</h1>
-    
+{% extends 'base.html' %}
+{% block title %}{% if is_edit %}Редактировать{% else %}Создать{% endif %} голосование{% endblock %}
+{% block content %}
+  <div class="card" style="max-width:760px; margin:22px auto;">
+    <h1 class="h1">{% if is_edit %}Редактировать голосование{% else %}Создать голосование{% endif %}</h1>
+    <p class="sub">Поля со звёздочкой обязательны. Для вариантов — каждый с новой строки.</p>
+
     <form method="post">
-        {% csrf_token %}
-        
-        <div class="field">
-            <label><strong>Название голосования*:</strong></label><br>
-            <input type="text" name="title" 
-                   value="{% if is_edit %}{{ voting.title }}{% endif %}" 
-                   required>
-        </div>
-        
-        <div class="field">
-            <label><strong>Описание:</strong></label><br>
-            <textarea name="description">{% if is_edit %}{{ voting.description }}{% endif %}</textarea>
-        </div>
-        
-        <div class="field">
-            <label><strong>Тип голосования*:</strong></label><br>
-            <select name="voting_type" required>
-                <option value="">-- Выберите --</option>
-                <option value="yesno" {% if is_edit and voting.voting_type == 'yesno' %}selected{% endif %}>
-                    Да/Нет
-                </option>
-                <option value="single" {% if is_edit and voting.voting_type == 'single' %}selected{% endif %}>
-                    Один вариант
-                </option>
-                <option value="multiple" {% if is_edit and voting.voting_type == 'multiple' %}selected{% endif %}>
-                    Несколько вариантов
-                </option>
-                <option value="rating" {% if is_edit and voting.voting_type == 'rating' %}selected{% endif %}>
-                    Оценка 1-5
-                </option>
-            </select>
-        </div>
-        
-        <div class="field">
-            <label><strong>Варианты ответов:</strong></label><br>
-            <small>Для "Один вариант" и "Несколько вариантов" - обязательно</small><br>
-            <textarea name="choices" placeholder="Каждый вариант с новой строки">{% if is_edit %}{{ choices_text }}{% endif %}</textarea>
-        </div>
-        
-        <button type="submit">
-            {% if is_edit %}Сохранить изменения{% else %}Создать голосование{% endif %}
-        </button>
-        
+      {% csrf_token %}
+
+      <div class="field">
+        <label>Название *</label>
+        <input name="title" required value="{% if is_edit %}{{ voting.title }}{% endif %}">
+      </div>
+
+      <div class="field">
+        <label>Описание</label>
+        <textarea name="description">{% if is_edit %}{{ voting.description }}{% endif %}</textarea>
+      </div>
+
+      <div class="field">
+        <label>Тип голосования *</label>
+        <select name="voting_type" required>
+          <option value="">-- Выберите --</option>
+          <option value="yesno" {% if is_edit and voting.voting_type == 'yesno' %}selected{% endif %}>Да/Нет</option>
+          <option value="single" {% if is_edit and voting.voting_type == 'single' %}selected{% endif %}>Один вариант</option>
+          <option value="multiple" {% if is_edit and voting.voting_type == 'multiple' %}selected{% endif %}>Несколько вариантов</option>
+          <option value="rating" {% if is_edit and voting.voting_type == 'rating' %}selected{% endif %}>Оценка 1-5</option>
+        </select>
+        <div class="help">Для single/multiple нужны варианты</div>
+      </div>
+
+      <div class="field">
+        <label>Варианты ответов</label>
+        <textarea name="choices" placeholder="Вариант 1&#10;Вариант 2">{% if is_edit %}{{ choices_text }}{% endif %}</textarea>
+      </div>
+
+      <div class="row">
+        <button class="btn" type="submit">{% if is_edit %}Сохранить{% else %}Создать{% endif %}</button>
+        <a class="btn btn-ghost" href="{% url 'votes:home' %}">← Назад</a>
         {% if is_edit %}
-            <a href="{% url 'votes:voting_detail' voting.id %}" style="margin-left: 10px;">
-                Отмена
-            </a>
+          <a class="btn btn-ghost" href="{% url 'votes:voting_detail' voting.id %}">Отмена</a>
         {% endif %}
+      </div>
     </form>
-    
-    <br>
-    <a href="{% url 'votes:home' %}">← Назад к списку голосований</a>
-</body>
-</html>
+  </div>
+{% endblock %}

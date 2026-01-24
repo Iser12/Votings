@@ -1,30 +1,59 @@
 {% load static %}
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <title>{% block title %}Votings{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'profile.css' %}">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Votings{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  {% block head %}{% endblock %}
 </head>
 <body>
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="{% url 'votes:home' %}">Votings</a>
 
-<header>
-    <nav>
-        <a href="/">Главная</a>
-
+      <nav class="nav">
+        <a href="{% url 'votes:home' %}">Главная</a>
         {% if user.is_authenticated %}
-            <a href="{% url 'profile' %}">Профиль</a>
-            <a href="{% url 'logout' %}">Выйти</a>
+          <a href="{% url 'profile' %}">Профиль</a>
+          <a href="{% url 'votes:create_voting' %}">Создать</a>
+          <button class="linklike" id="logoutBtn" type="button">Выйти</button>
         {% else %}
-            <a href="{% url 'login' %}">Вход</a>
-            <a href="{% url 'register' %}">Регистрация</a>
+          <a href="{% url 'login_page' %}">Вход</a>
+          <a href="{% url 'register_page' %}">Регистрация</a>
         {% endif %}
-    </nav>
-</header>
+      </nav>
+    </div>
+  </header>
 
-<main>
+  <main class="container">
+    <div id="toast" class="toast" hidden></div>
+    {% if messages %}
+      <div class="card" style="margin:14px 0;">
+        {% for message in messages %}
+          <div class="{{ message.tags|default:'help' }}" style="margin:6px 0;">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
     {% block content %}{% endblock %}
-</main>
+  </main>
 
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <span>© 2026 Votings</span>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/common.js' %}"></script>
+  {% if user.is_authenticated %}
+  <script>
+    // кнопка выхода (POST /api/auth/logout/)
+    const btn = document.getElementById('logoutBtn');
+    if (btn) btn.addEventListener('click', () => window.api.logout());
+  </script>
+  {% endif %}
+  {% block scripts %}{% endblock %}
 </body>
 </html>

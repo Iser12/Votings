@@ -3,25 +3,18 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from .models import Voting, Vote, Choice
-import traceback
-
 def home(request):
     """Главная страница со списком голосований"""
-    try:
-        votings = Voting.objects.all().order_by('-created_at')
-        print(f"DEBUG: votings query: {votings.query}")
-        return render(request, 'votes/home.html', {'votings': votings})
-    except Exception as e:
-        from django.http import HttpResponse
-        return HttpResponse(f"ОШИБКА: {str(e)}<br><pre>{traceback.format_exc()}</pre>")
+    votings = Voting.objects.all().order_by('-created_at')
+    return render(request, 'votes/home.html', {'votings': votings})
 
 def voting_detail(request, voting_id):
     """Страница голосования"""
     voting = get_object_or_404(Voting, id=voting_id)
-    
-    already_voted = False
-    
+
+    # Результаты для отображения (по типу)
     results = None
+
     if voting.voting_type == 'yesno':
         votes = Vote.objects.filter(voting=voting)
         results = {
@@ -29,10 +22,21 @@ def voting_detail(request, voting_id):
             'no': votes.filter(yesno_choice='no').count(),
             'total': votes.count()
         }
-    
+
+    elif voting.voting_type in ['single', 'multiple']:
+        # В вашей модели Vote хранит один selected_choice, поэтому для multiple показываем счётчик как есть.
+        results = []
+        for c in voting.choices.all():
+            results.append({'text': c.text, 'count': Vote.objects.filter(voting=voting, selected_choice=c).count()})
+
+    elif voting.voting_type == 'rating':
+        qs = Vote.objects.filter(voting=voting, rating__isnull=False)
+        total = qs.count()
+        avg = round(sum(v.rating for v in qs) / total, 2) if total else None
+        results = {'avg': avg, 'total': total}
+
     return render(request, 'votes/voting_detail.html', {
         'voting': voting,
-        'already_voted': already_voted,
         'results': results
     })
 
@@ -95,7 +99,7 @@ def vote(request, voting_id):
     
     messages.success(request, 'Ваш голос учтён!')
     return redirect('votes:voting_detail', voting_id=voting_id)
-
+@login_required
 def create_voting(request):
     """Создание нового голосования"""
     if request.method == 'POST':
@@ -111,19 +115,13 @@ def create_voting(request):
         elif not voting_type:
             messages.error(request, 'Выберите тип голосования')
         else:
-            # Получаем пользователя
-            from django.contrib.auth.models import User
-            admin_user, _ = User.objects.get_or_create(
-                username='admin',
-                defaults={'is_active': True}
-            )
-            
+            # created_by — текущий авторизованный пользователь
             # Создаём голосование
             voting = Voting.objects.create(
                 title=title,
                 description=description,
                 voting_type=voting_type,
-                created_by=admin_user
+                created_by=request.user
             )
             
             # Создаём варианты если нужно и если есть
@@ -138,6 +136,7 @@ def create_voting(request):
     
     # Показываем форму
     return render(request, 'votes/create_voting.html')
+@login_required
 def edit_voting(request, voting_id):
     """Редактирование голосования"""
     voting = get_object_or_404(Voting, id=voting_id)
