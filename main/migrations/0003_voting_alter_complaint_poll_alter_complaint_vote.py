@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('main', '0002_complaint_vote_alter_complaint_reason_and_more'),
+        ('main', '0001_initial'),
     ]
 
     operations = [

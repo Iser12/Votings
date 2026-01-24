@@ -1,15 +1,10 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse
-
+from django.http import JsonResponse, HttpRequest
 from .models import Voting, Poll, PollOption
-<<<<<<< HEAD
-from .models import Voting
-from django.contrib.auth.forms import UserCreationForm
-from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse
-
+from django.db.models import Q
+from votes.models import Voting as VotesVoting, Vote
 
 
 def register_view(request):
@@ -24,6 +19,7 @@ def register_view(request):
 def profile_view(request):
     return render(request, 'profile.html')
 
+
 def api_profile(request):
     if not request.user.is_authenticated:
         return JsonResponse({'error': 'unauthorized'}, status=401)
@@ -32,8 +28,6 @@ def api_profile(request):
         'username': request.user.username,
         'email': request.user.email
     })
-=======
-from .models import Voting, Poll, PollOption
 
 
 def edit_poll(request):
@@ -66,9 +60,10 @@ def edit_poll(request):
 
     return render(request, "edit_poll.html")
 
->>>>>>> origin/develop
+
 def profile_link(request: HttpRequest):
     return render(request=request, template_name="profile.html")
+
 
 def results_link(request: HttpRequest):
     polls = [
@@ -80,7 +75,12 @@ def results_link(request: HttpRequest):
         }
     ]
 
-    return render(request=request,template_name="result.html",context={"polls": polls})
+    return render(
+        request=request,
+        template_name="result.html",
+        context={"polls": polls}
+    )
+
 
 def voting_list(request):
     votings = Voting.objects.filter(is_active=True).order_by('-created_at')
@@ -89,6 +89,7 @@ def voting_list(request):
     }
     return render(request, 'votings/voting_list.html', context)
 
+
 def add_to_favorites(request, voting_id):
     if request.method == 'POST':
         from django.contrib import messages
@@ -96,7 +97,17 @@ def add_to_favorites(request, voting_id):
 
     return redirect('voting_list')
 
+
 def voting_detail(request, voting_id):
+    voting = VotesVoting.objects.get(id=voting_id)
+    voting_title = voting.title
+    voting_descrip = voting.description
+    voting_total_votes = Vote.objects.filter(voting=voting).count()
+    voting_created_date = voting.created_at
+    voting_end_date = None  # no end_date in model
+    voting_status = 'active' if voting.is_active else 'inactive'
+    voting_author = voting.created_by.username
+
     voting_data = {
         'id': voting_id,
         'title': voting_title,
@@ -113,12 +124,14 @@ def voting_detail(request, voting_id):
     }
     return render(request, 'votings/voting_detail_simple.html', context)
 
+
 def main_page(request):
     votings = Voting.objects.all().order_by('-id')
     context = {'votings': votings}
     return render(request, "main_page.html", context)
 
-#status = 'draft', если пользователь не сохранил голосование
+
+# status = 'draft', если пользователь не сохранил голосование
 def add_voting(title, description, status='active'):
     voting = Voting.objects.create(
         title=title,
@@ -127,6 +140,7 @@ def add_voting(title, description, status='active'):
         status=status
     )
     return voting
+
 
 def add_vote(voting_id):
     try:
@@ -149,6 +163,7 @@ def add_vote(voting_id):
             'message': f'Голосование с ID {voting_id} не существует'
         }
 
+
 def change_description(voting_id, description):
     try:
         voting = Voting.objects.get(id=voting_id)
@@ -170,6 +185,7 @@ def change_description(voting_id, description):
             'message': f'Голосование с ID {voting_id} не существует'
         }
 
+
 def change_status(voting_id, new_status):
     if new_status in ['active', 'finished', 'draft']:
         try:
@@ -178,15 +194,33 @@ def change_status(voting_id, new_status):
             voting.save()
             return {
                 'success': True,
-                'message': f'Изменён статус голосования {voting_id} на {new_status}'
+                'message': (
+                    f'Изменён статус голосования {voting_id} на {new_status}'
+                )
             }
         except Voting.DoesNotExist:
             return {
-            'success': False,
-            'message': f'Голосование с ID {voting_id} не существует'
-        }
+                'success': False,
+                'message': f'Голосование с ID {voting_id} не существует'
+            }
     else:
         return {
             'success': False,
             'message': f'У голосования не может быть статуса {new_status}'
         }
+
+
+def search_votings(request):
+    query = request.GET.get('q', '')
+    if query:
+        votings = VotesVoting.objects.filter(
+            Q(title__icontains=query) | Q(description__icontains=query)
+        ).order_by('-created_at')
+    else:
+        votings = []
+    
+    return render(
+        request,
+        'search_results.html',
+        {'votings': votings, 'query': query}
+    )
