@@ -19,7 +19,7 @@ def available_votings(request):
     context = {
         'votings_list': votings,
     }
-    return render(request, 'available_voting.html', context)
+    return render(request, 'votes/available_voting.html', context)
 
 def home(request):
     """Главная страница со списком голосований"""
