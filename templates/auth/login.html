@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+  <div class="card" style="max-width:520px; margin:28px auto;">
+    <h1 class="h1">Вход</h1>
+    <p class="sub">Введи логин (или email) и пароль.</p>
+
+    <form id="loginForm">
+      <div class="field">
+        <label>Логин или email</label>
+        <input name="username_or_email" autocomplete="username" required>
+      </div>
+
+      <div class="field">
+        <label>Пароль</label>
+        <input name="password" type="password" autocomplete="current-password" minlength="8" required>
+      </div>
+
+      <div class="row">
+        <button class="btn" id="loginBtn" type="submit">Войти</button>
+        <a class="btn btn-ghost" href="{% url 'register_page' %}">Создать аккаунт</a>
+      </div>
+
+      <hr>
+      <a href="{% url 'password_reset_page' %}">Забыл пароль</a>
+    </form>
+  </div>
+{% endblock %}
+{% block scripts %}
+  <script src="{% static 'js/login.js' %}"></script>
+{% endblock %}

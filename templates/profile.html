@@ -1,250 +1,70 @@
-<!DOCTYPE html>
+{% extends 'base.html' %}
 {% load static %}
-<html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Личный кабинет | Сайт голосований</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <link rel="stylesheet" href="{% static 'profile.css' %}" />
-  </head>
-  <body>
-    <!-- Header -->
-    <header>
-      <div class="header-container">
-        <div class="logo">
-          <h1>САЙТ ГОЛОСОВАНИЙ</h1>
-        </div>
-        <nav>
-          <ul>
-            <li>
-              <a href="#">Главная</a>
-            </li>
-            <li>
-              <a href="#">Голосования</a>
-            </li>
-            <li>
-              <a href="#">Результаты</a>
-            </li>
-          </ul>
-        </nav>
-        <div class="user-info">
-          <a href="#" class="auth-btn">Выйти</a>
-        </div>
-      </div>
-    </header>
+{% block title %}Профиль{% endblock %}
+{% block content %}
+  <div class="grid grid-2" style="margin-top:22px;">
+    <section class="card">
+      <h1 class="h1">Профиль</h1>
+      <p class="sub">Просмотр и редактирование данных пользователя.</p>
 
-    <!-- Account Section -->
-    <section class="account-section">
-      <div class="container">
-        <div class="account-header">
-          <h2>Личный кабинет</h2>
-          <p>Управление вашим профилем и участием в голосованиях</p>
-        </div>
-
-        <div class="account-layout">
-          <!-- Sidebar -->
-          <div class="account-sidebar">
-            <div class="user-profile">
-              <div class="profile-avatar">ИП</div>
-              <div class="profile-name">Иван Петров</div>
-              <div class="profile-email">ivan.petrov@example.com</div>
-            </div>
-
-            <ul class="sidebar-menu">
-              <li>
-                <a href="#" class="active" data-section="profile">Профиль</a>
-              </li>
-              <li>
-                <a href="#" data-section="security">Безопасность</a>
-              </li>
-              <li>
-                <a href="#" data-section="polls">Активные голосования</a>
-              </li>
-              <li>
-                <a href="#" data-section="history">История голосований</a>
-              </li>
-            </ul>
+      <form id="profileForm">
+        <div class="grid" style="grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="field">
+            <label>Имя</label>
+            <input name="first_name" placeholder="Имя">
           </div>
-
-          <!-- Content -->
-          <div class="account-content">
-            <!-- Profile Section -->
-            <div class="content-section active" id="profile-section">
-              <h3 class="section-title">Личные данные</h3>
-              <form id="profileForm" method="post">
-                <div class="form-row">
-                  <div class="form-group">
-                    <label for="firstName">Имя *</label>
-                    <input type="text" id="firstName" name="first-name" value="Иван" required />
-                  </div>
-                  <div class="form-group">
-                    <label for="lastName">Фамилия *</label>
-                    <input type="text" id="lastName" name="last-name" value="Петров" required />
-                  </div>
-                </div>
-                <div class="form-row">
-                  <div class="form-group">
-                    <label for="email">Email *</label>
-                    <input type="email" id="email" name="email" value="ivan.petrov@example.com" required />
-                  </div>
-                  <div class="form-group">
-                    <label for="phone">Телефон</label>
-                    <input type="tel" id="phone" name="phone" value="+7 (999) 123-45-67" />
-                  </div>
-                </div>
-                <button type="submit" class="btn btn-primary">Сохранить изменения</button>
-              </form>
-            </div>
-
-            <!-- Security Section -->
-            <div class="content-section" id="security-section">
-              <h3 class="section-title">Безопасность</h3>
-              <form id="securityForm" method="post">
-                <div class="form-group">
-                  <label for="currentPassword">Текущий пароль *</label>
-                  <div class="password-input">
-                    <input type="password" id="currentPassword" name="current-password" required />
-                    <span class="toggle-password" onclick="togglePassword('currentPassword')"><i class="fas fa-eye"></i></span>
-                  </div>
-                </div>
-                <div class="form-row">
-                  <div class="form-group">
-                    <label for="newPassword">Новый пароль *</label>
-                    <div class="password-input">
-                      <input type="password" id="newPassword" name="new-password" required minlength="8" />
-                      <span class="toggle-password" onclick="togglePassword('newPassword')"><i class="fas fa-eye"></i></span>
-                    </div>
-                  </div>
-                  <div class="form-group">
-                    <label for="confirmPassword">Подтвердите пароль *</label>
-                    <div class="password-input">
-                      <input type="password" id="confirmPassword" name="confirm-password" required />
-                      <span class="toggle-password" onclick="togglePassword('confirmPassword')"><i class="fas fa-eye"></i></span>
-                    </div>
-                  </div>
-                </div>
-                <button type="submit" class="btn btn-primary">Изменить пароль</button>
-              </form>
-            </div>
-
-            <!-- Active Polls Section -->
-            <div class="content-section" id="polls-section">
-              <div class="section-header">
-                <h3 class="section-title">Активные голосования</h3>
-                <a href="polls.html" class="btn btn-primary"><i class="fas fa-vote-yea"></i> Все голосования</a>
-              </div>
-
-              <div class="polls-table">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Название голосования</th>
-                      <th>Статус</th>
-                      <th>Дата окончания</th>
-                      <th>Участников</th>
-                      <th>Действия</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>
-                        <div class="poll-name">
-                          <i class="fas fa-poll"></i>
-                          Выборы старосты курса
-                        </div>
-                        <small class="poll-description">Выбор старосты группы на следующий семестр</small>
-                      </td>
-                      <td><span class="poll-status status-active">Активно</span></td>
-                      <td>30.12.2025 23:59</td>
-                      <td>156</td>
-                      <td>
-                        <div class="action-buttons">
-                          <a href="poll-details.html?id=1" class="btn-outline-sm"> Подробнее</a>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>
-                        <div class="poll-name">
-                          <i class="fas fa-poll"></i>
-                          Лучшее мероприятие года
-                        </div>
-                        <small class="poll-description">Голосование за самое запоминающееся событие 2025 года</small>
-                      </td>
-                      <td><span class="poll-status status-active">Активно</span></td>
-                      <td>31.12.2025 23:59</td>
-                      <td>203</td>
-                      <td>
-                        <div class="action-buttons">
-                          <a href="poll-details.html?id=2" class="btn-outline-sm"> Подробнее</a>
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <!-- History Section -->
-            <div class="content-section" id="history-section">
-              <div class="section-header">
-                <h3 class="section-title">История голосований</h3>
-              </div>
-
-              <div class="history-table">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Название голосования</th>
-                      <th>Ваш выбор</th>
-                      <th>Дата голосования</th>
-                      <th>Результат</th>
-                      <th>Действия</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>
-                        <div class="poll-name">
-                          <i class="fas fa-check-circle text-success"></i>
-                          Выбор темы новогоднего вечера
-                        </div>
-                      </td>
-                      <td><strong>Ретро стиль 80-х</strong></td>
-                      <td>20.12.2025 14:30</td>
-                      <td><span class="result-badge winner">Победитель</span></td>
-                      <td><a href="results.html?id=3" class="btn-outline-sm"> Результаты</a></td>
-                    </tr>
-                    <tr>
-                      <td>
-                        <div class="poll-name">
-                          <i class="fas fa-check-circle text-success"></i>
-                          График занятий на зимний семестр
-                        </div>
-                      </td>
-                      <td><strong>Вариант Б (начало в 10:00)</strong></td>
-                      <td>15.12.2025 09:15</td>
-                      <td><span class="result-badge loser">Участник</span></td>
-                      <td><a href="results.html?id=4" class="btn-outline-sm"> Результаты</a></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
+          <div class="field">
+            <label>Фамилия</label>
+            <input name="last_name" placeholder="Фамилия">
           </div>
         </div>
-      </div>
+
+        <div class="field">
+          <label>Email *</label>
+          <input name="email" type="email" required placeholder="name@example.com">
+        </div>
+
+        <div class="field">
+          <label>Телефон</label>
+          <input name="phone" placeholder="+7 ...">
+        </div>
+
+        <div class="row">
+          <button class="btn" id="saveProfileBtn" type="submit">Сохранить</button>
+          <span class="help" id="profileStatus"></span>
+        </div>
+      </form>
     </section>
 
-    <!-- Footer -->
-    <footer>
-      <div class="footer-container">
-        <div class="copyright">
-          <p>&copy; 2025 Сайт голосований. Все права защищены.</p>
+    <aside class="card">
+      <h2 style="margin:0 0 10px;">Аватар</h2>
+      <p class="sub" style="margin-top:0;">JPG/PNG/WEBP, до 2MB.</p>
+
+      <div class="row" style="align-items:flex-start;">
+        <div style="width:92px; height:92px; border-radius:18px; overflow:hidden; border:1px solid var(--border); background:rgba(0,0,0,.18);">
+          <img id="avatarImg" alt="avatar" style="width:100%; height:100%; object-fit:cover; display:block;">
+        </div>
+
+        <div style="flex:1;">
+          <form id="avatarForm">
+            <div class="field">
+              <label>Файл</label>
+              <input id="avatarInput" name="avatar" type="file" accept="image/png,image/jpeg,image/webp" required>
+              <div class="help">Мы проверим тип и размер на клиенте и на сервере.</div>
+            </div>
+            <div class="row">
+              <button class="btn" id="uploadAvatarBtn" type="submit">Загрузить</button>
+              <span class="help" id="avatarStatus"></span>
+            </div>
+          </form>
         </div>
       </div>
-    </footer>
-    <script src="{% static 'profile.js' %}"></script>
-  </body>
-</html>
+
+      <hr>
+      <div class="help">Username: <span id="usernameText">—</span></div>
+    </aside>
+  </div>
+{% endblock %}
+{% block scripts %}
+  <script src="{% static 'profile.js' %}"></script>
+{% endblock %}

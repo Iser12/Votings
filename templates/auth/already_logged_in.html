@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Уже вошёл{% endblock %}
+{% block content %}
+  <div class="card" style="max-width:620px; margin:28px auto;">
+    <h1 class="h1">Ты уже авторизован</h1>
+    <p class="sub">Можешь перейти в профиль или на главную.</p>
+    <div class="row">
+      <a class="btn" href="{% url 'votes:home' %}">На главную</a>
+      <a class="btn btn-ghost" href="{% url 'profile' %}">Профиль</a>
+    </div>
+  </div>
+{% endblock %}
