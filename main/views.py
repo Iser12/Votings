@@ -30,6 +30,7 @@ def api_profile(request):
     })
 
 
+
 def edit_poll(request):
     if request.method == "POST":
         title = request.POST.get("title")
