@@ -50,8 +50,7 @@ class Vote(models.Model):
     rating = models.IntegerField(null=True, blank=True)
     
     class Meta:
-        #unique_together = ['voting', 'user']
+        unique_together = ['voting', 'user']
     
-    #def __str__(self):
-        #return f"{self.user.username} -> {self.poll.title}"
-        pass
+    def __str__(self):
+        return f"{self.user.username} -> {self.voting.title}"

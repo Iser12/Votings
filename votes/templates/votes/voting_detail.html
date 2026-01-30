@@ -5,12 +5,12 @@
     <div class="card">
       <div class="row" style="justify-content:space-between; align-items:flex-start;">
         <div>
-          <h1 class="h1" style="margin-top:0;">{{ voting.title }}</h1>
-          <p class="sub">{{ voting.description }}</p>
-          <div class="help">
+          <h1 class="h1" style="margin-top:0; margin-bottom:8px;">{{ voting.title }}</h1>
+          <p class="sub" style="margin-bottom:10px;">{{ voting.description }}</p>
+          <div class="help" style="display:flex; gap:14px; flex-wrap:wrap;">
             <span class="badge">{{ voting.get_voting_type_display }}</span>
-            <span style="margin-left:8px;">Создал: {{ voting.created_by.username }}</span>
-            <span style="margin-left:8px;">{{ voting.created_at|date:"d.m.Y H:i" }}</span>
+            <span>Создал: {{ voting.created_by.username }}</span>
+            <span>{{ voting.created_at|date:"d.m.Y H:i" }}</span>
           </div>
         </div>
 
@@ -24,29 +24,33 @@
 
     <div class="card" style="margin-top:16px;">
       {% if voting.voting_type == 'yesno' %}
-        <h2 style="margin:0 0 10px;">Голосование «Да/Нет»</h2>
+        <h2 style="margin:0 0 16px;">Голосование «Да/Нет»</h2>
         <form method="post" action="{% url 'votes:vote' voting.id %}">
           {% csrf_token %}
-          <div class="field">
-            <label><input type="radio" name="choice" value="yes" required> Да</label>
-            <label><input type="radio" name="choice" value="no" required> Нет</label>
+          <div class="field" style="display:flex; flex-direction:column; gap:12px; margin-bottom:20px;">
+            <label style="cursor:pointer; padding:8px 0; display:flex; align-items:center; justify-content:space-between;">Да <input type="radio" name="choice" value="yes" required></label>
+            <label style="cursor:pointer; padding:8px 0; display:flex; align-items:center; justify-content:space-between;">Нет <input type="radio" name="choice" value="no" required></label>
           </div>
           <button class="btn" type="submit">Проголосовать</button>
         </form>
 
         {% if results %}
-          <hr>
-          <h3 style="margin:0 0 8px;">Результаты</h3>
-          <div class="help">✅ Да: <b>{{ results.yes }}</b> · ❌ Нет: <b>{{ results.no }}</b> · Всего: <b>{{ results.total }}</b></div>
+          <hr style="margin:24px 0;">
+          <h3 style="margin:0 0 12px;">Результаты</h3>
+          <div class="help" style="display:flex; gap:16px; flex-wrap:wrap;">
+            <span>✅ Да: <b>{{ results.yes }}</b></span>
+            <span>❌ Нет: <b>{{ results.no }}</b></span>
+            <span>Всего: <b>{{ results.total }}</b></span>
+          </div>
         {% endif %}
 
       {% elif voting.voting_type == 'single' %}
-        <h2 style="margin:0 0 10px;">Выберите один вариант</h2>
+        <h2 style="margin:0 0 16px;">Выберите один вариант</h2>
         <form method="post" action="{% url 'votes:vote' voting.id %}">
           {% csrf_token %}
-          <div class="field">
+          <div class="field" style="display:flex; flex-direction:column; gap:12px; margin-bottom:20px;">
             {% for choice in voting.choices.all %}
-              <label><input type="radio" name="choice" value="{{ choice.id }}" required> {{ choice.text }}</label>
+              <label style="cursor:pointer; padding:8px 0; display:flex; align-items:center; justify-content:space-between;">{{ choice.text }} <input type="radio" name="choice" value="{{ choice.id }}" required></label>
             {% empty %}
               <div class="help">Варианты не добавлены</div>
             {% endfor %}
@@ -55,20 +59,22 @@
         </form>
 
         {% if results %}
-          <hr>
-          <h3 style="margin:0 0 8px;">Счётчик</h3>
-          {% for row in results %}
-            <div class="help">{{ row.text }}: <b>{{ row.count }}</b></div>
-          {% endfor %}
+          <hr style="margin:24px 0;">
+          <h3 style="margin:0 0 12px;">Счётчик</h3>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            {% for row in results %}
+              <div class="help">{{ row.text }}: <b>{{ row.count }}</b></div>
+            {% endfor %}
+          </div>
         {% endif %}
 
       {% elif voting.voting_type == 'multiple' %}
-        <h2 style="margin:0 0 10px;">Выберите один или несколько вариантов</h2>
+        <h2 style="margin:0 0 16px;">Выберите один или несколько вариантов</h2>
         <form method="post" action="{% url 'votes:vote' voting.id %}">
           {% csrf_token %}
-          <div class="field">
+          <div class="field" style="display:flex; flex-direction:column; gap:12px; margin-bottom:20px;">
             {% for choice in voting.choices.all %}
-              <label><input type="checkbox" name="choices" value="{{ choice.id }}"> {{ choice.text }}</label>
+              <label style="cursor:pointer; padding:8px 0; display:flex; align-items:center; justify-content:space-between;">{{ choice.text }} <input type="checkbox" name="choices" value="{{ choice.id }}"></label>
             {% empty %}
               <div class="help">Варианты не добавлены</div>
             {% endfor %}
@@ -77,22 +83,24 @@
         </form>
 
         {% if results %}
-          <hr>
-          <h3 style="margin:0 0 8px;">Счётчик (упрощённый)</h3>
-          <div class="help">В текущей модели Vote хранит один selected_choice, поэтому для multiple статистика упрощена.</div>
-          {% for row in results %}
-            <div class="help">{{ row.text }}: <b>{{ row.count }}</b></div>
-          {% endfor %}
+          <hr style="margin:24px 0;">
+          <h3 style="margin:0 0 12px;">Счётчик (упрощённый)</h3>
+          <div class="help" style="margin-bottom:12px;">В текущей модели Vote хранит один selected_choice, поэтому для multiple статистика упрощена.</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            {% for row in results %}
+              <div class="help">{{ row.text }}: <b>{{ row.count }}</b></div>
+            {% endfor %}
+          </div>
         {% endif %}
 
       {% elif voting.voting_type == 'rating' %}
-        <h2 style="margin:0 0 10px;">Оцените от 1 до 5</h2>
+        <h2 style="margin:0 0 16px;">Оцените от 1 до 5</h2>
         <form method="post" action="{% url 'votes:vote' voting.id %}">
           {% csrf_token %}
-          <div class="field">
+          <div class="field" style="margin-bottom:20px;">
             {% for i in "12345" %}
-              <label style="display:inline-block; margin-right:14px;">
-                <input type="radio" name="rating" value="{{ i }}" required> {{ i }}
+              <label style="display:inline-block; margin-right:18px; cursor:pointer; padding:8px 12px; border:1px solid var(--border); border-radius:8px; transition:all 0.2s;">
+                <input type="radio" name="rating" value="{{ i }}" required style="margin-right:6px;"> {{ i }}
               </label>
             {% endfor %}
           </div>
@@ -100,10 +108,13 @@
         </form>
 
         {% if results %}
-          <hr>
-          <h3 style="margin:0 0 8px;">Результаты</h3>
+          <hr style="margin:24px 0;">
+          <h3 style="margin:0 0 12px;">Результаты</h3>
           {% if results.avg %}
-            <div class="help">Средняя оценка: <b>{{ results.avg }}</b> · Всего оценок: <b>{{ results.total }}</b></div>
+            <div class="help" style="display:flex; gap:16px; flex-wrap:wrap;">
+              <span>Средняя оценка: <b>{{ results.avg }}</b></span>
+              <span>Всего оценок: <b>{{ results.total }}</b></span>
+            </div>
           {% else %}
             <div class="help">Пока нет оценок</div>
           {% endif %}
@@ -111,7 +122,7 @@
 
       {% endif %}
 
-      <hr>
+      <hr style="margin:24px 0;">
       <a class="btn btn-ghost" href="{% url 'votes:home' %}">← Назад</a>
     </div>
   </div>

@@ -17,18 +17,18 @@
       <h2 style="margin:0 0 12px;">Все голосования ({{ votings|length }})</h2>
 
       {% for voting in votings %}
-        <div style="padding:12px 0; border-top:1px solid var(--border);">
+        <div style="padding:18px 0; border-top:1px solid var(--border);">
           {% if forloop.first %}<div style="border-top:0; padding-top:0;"></div>{% endif %}
           <div class="row" style="justify-content:space-between;">
             <div>
-              <a href="{% url 'votes:voting_detail' voting.id %}" style="font-weight:800; color:var(--text); text-decoration:none;">
+              <a href="{% url 'votes:voting_detail' voting.id %}" style="font-weight:800; color:var(--text); text-decoration:none; font-size:1.15em; display:block; margin-bottom:6px;">
                 {{ voting.title }}
               </a>
-              <div class="help">{{ voting.description|default:''|truncatechars:120 }}</div>
-              <div class="help">
+              <div class="help" style="margin-bottom:8px;">{{ voting.description|default:''|truncatechars:120 }}</div>
+              <div class="help" style="display:flex; gap:14px; flex-wrap:wrap;">
                 <span class="badge">{{ voting.get_voting_type_display }}</span>
-                <span style="margin-left:8px;">Создал: {{ voting.created_by.username }}</span>
-                <span style="margin-left:8px;">{{ voting.created_at|date:"d.m.Y H:i" }}</span>
+                <span>Создал: {{ voting.created_by.username }}</span>
+                <span>{{ voting.created_at|date:"d.m.Y H:i" }}</span>
               </div>
             </div>
 

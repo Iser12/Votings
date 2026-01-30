@@ -12,6 +12,9 @@ def home(request):
 def voting_detail(request, voting_id):
     """Страница голосования"""
     voting = get_object_or_404(Voting, id=voting_id)
+    
+    # Проверяем, голосовал ли пользователь
+    has_voted = Vote.objects.filter(voting=voting, user=request.user).exists()
 
     # Результаты для отображения (по типу)
     results = None
@@ -38,10 +41,10 @@ def voting_detail(request, voting_id):
 
     return render(request, 'votes/voting_detail.html', {
         'voting': voting,
-        'results': results
+        'results': results,
+        'has_voted': has_voted
     })
 
-@login_required
 @login_required
 def vote(request, voting_id):
     """Обработка голоса"""
@@ -50,6 +53,11 @@ def vote(request, voting_id):
     
     voting = get_object_or_404(Voting, id=voting_id)
     user = request.user  # Используем текущего авторизованного пользователя
+    
+    # Проверяем, голосовал ли пользователь уже
+    if Vote.objects.filter(voting=voting, user=user).exists():
+        messages.warning(request, 'Вы уже голосовали в этом опросе!')
+        return redirect('votes:voting_detail', voting_id=voting_id)
     
     # Обработка в зависимости от типа
     if voting.voting_type == 'yesno':
