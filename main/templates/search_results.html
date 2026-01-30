@@ -1,20 +1,98 @@
-<!DOCTYPE html>
-<html lang="en">
+{% load static %}
+<!doctype html>
+<html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <title>Результаты поиска</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Результаты поиска</title>
+
+  <link rel="stylesheet" href="{% static 'base.css' %}">
 </head>
+
 <body>
-    <h1>Результаты поиска по запросу: "{{ query }}"</h1>
-    {% for voting in votings %}
-        <div>
-            <h2><a href="{% url 'voting_detail' voting.id %}">{{ voting.title }}</a></h2>
-            <p>{{ voting.description }}</p>
-            <p>Тип: {{ voting.get_voting_type_display }}</p>
-            <p>Активно: {{ voting.is_active|yesno:"Да,Нет" }}</p>
-        </div>
-    {% empty %}
-        <p>По вашему запросу ничего не найдено.</p>
-    {% endfor %}
+
+<header class="site-header">
+  <div class="container header-row">
+    <nav class="nav">
+      <a href="#">Главная</a>
+      <a href="#">Голосования</a>
+      <a href="#">Профиль</a>
+      <button class="linklike" type="button">Выйти</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <div class="card">
+    <h1 class="h1">Результаты поиска</h1>
+    <p class="sub">
+      {% if query %}
+        По запросу «{{ query }}»
+      {% else %}
+        Запрос не задан
+      {% endif %}
+    </p>
+
+    {% if votings %}
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Название</th>
+            <th>Описание</th>
+            <th>Тип</th>
+            <th>Активно</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for voting in votings %}
+          <tr>
+            <td>
+              <strong>
+                <a href="{% url 'voting_detail' voting.id %}">
+                  {{ voting.title }}
+                </a>
+              </strong>
+            </td>
+
+            <td>
+              <span class="help">
+                {{ voting.description|truncatechars:120 }}
+              </span>
+            </td>
+
+            <td>
+              <span class="badge">
+                {{ voting.get_voting_type_display }}
+              </span>
+            </td>
+
+            <td>
+              {% if voting.is_active %}
+                <span class="ok">Да</span>
+              {% else %}
+                <span class="err">Нет</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="help">
+        По вашему запросу ничего не найдено
+      </div>
+    {% endif %}
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    © 2026 Votings
+  </div>
+</footer>
+
 </body>
 </html>
