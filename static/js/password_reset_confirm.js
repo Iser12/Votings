@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('resetConfForm');
   const btn = document.getElementById('resetConfBtn');
 
-  function isEmail(s){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s); }
+  function isEmail(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s); }
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!new_password1 || new_password1.length < 8) errors.new_password1 = ['Пароль минимум 8 символов'];
     if (new_password1 !== new_password2) errors.new_password2 = ['Пароли не совпадают'];
 
-    if (Object.keys(errors).length){
+    if (Object.keys(errors).length) {
       window.api.showErrors(form, errors);
       return;
     }
@@ -27,19 +27,19 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.disabled = true;
     btn.textContent = 'Сохраняем...';
 
-    try{
+    try {
       await window.api.request('/api/auth/password-reset/confirm/', {
-        method:'POST',
-        data:{email, code, new_password1, new_password2},
-        json:false
+        method: 'POST',
+        data: { email, code, new_password1, new_password2 },
+        json: false
       });
       window.api.toast('Пароль изменён', 'ok');
-      window.location.href = '/auth/login/';
-    }catch(err){
+      window.location.href = '/login/';
+    } catch (err) {
       const payload = err.payload || {};
-      window.api.showErrors(form, payload.errors || {'__all__':['Ошибка']});
+      window.api.showErrors(form, payload.errors || { '__all__': ['Ошибка'] });
       window.api.toast('Не удалось сменить пароль', 'error');
-    }finally{
+    } finally {
       btn.disabled = false;
       btn.textContent = 'Сменить пароль';
     }

@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('registerForm');
   const btn = document.getElementById('registerBtn');
 
-  function isEmail(s){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s); }
+  function isEmail(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s); }
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!data.password1 || data.password1.length < 8) errors.password1 = ['Пароль минимум 8 символов'];
     if (data.password1 !== data.password2) errors.password2 = ['Пароли не совпадают'];
 
-    if (Object.keys(errors).length){
+    if (Object.keys(errors).length) {
       window.api.showErrors(form, errors);
       return;
     }
@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.disabled = true;
     btn.textContent = 'Создаём аккаунт...';
 
-    try{
+    try {
       await window.api.request('/api/auth/register/', {
         method: 'POST',
         data,
@@ -39,11 +39,11 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       window.api.toast('Аккаунт создан', 'ok');
       window.location.href = '/';
-    }catch(err){
+    } catch (err) {
       const payload = err.payload || {};
-      window.api.showErrors(form, payload.errors || {'__all__':['Ошибка регистрации']});
+      window.api.showErrors(form, payload.errors || { '__all__': ['Ошибка регистрации'] });
       window.api.toast('Не удалось зарегистрироваться', 'error');
-    }finally{
+    } finally {
       btn.disabled = false;
       btn.textContent = 'Зарегистрироваться';
     }

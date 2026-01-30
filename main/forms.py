@@ -37,6 +37,11 @@ class RegisterForm(forms.ModelForm):
         user.set_password(self.cleaned_data['password1'])
         if commit:
             user.save()
+            # Создаём профиль пользователя, если он ещё не создан
+            try:
+                UserProfile.objects.get(user=user)
+            except UserProfile.DoesNotExist:
+                UserProfile.objects.create(user=user)
         return user
 
 

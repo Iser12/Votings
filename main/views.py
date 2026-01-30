@@ -1,6 +1,7 @@
 from django.http import HttpRequest
 from django.shortcuts import render, redirect
 from django.contrib.auth.forms import UserCreationForm
+from .forms import RegisterForm
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse, HttpRequest
 from .models import Voting, Poll, PollOption
@@ -9,7 +10,7 @@ from votes.models import Voting as VotesVoting, Vote
 
 
 def register_view(request):
-    form = UserCreationForm(request.POST or None)
+    form = RegisterForm(request.POST or None)
     if form.is_valid():
         form.save()
         return redirect('login')

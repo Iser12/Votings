@@ -133,6 +133,6 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # Dev-почта: письма с кодом будут печататься в консоль
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
-LOGIN_URL = '/auth/login/'
+LOGIN_URL = '/login/'
 LOGIN_REDIRECT_URL = '/'
-LOGOUT_REDIRECT_URL = '/auth/login/'
+LOGOUT_REDIRECT_URL = '/login/'

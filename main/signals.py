@@ -6,4 +6,10 @@ from .models import UserProfile
 @receiver(post_save, sender=User)
 def create_user_profile(sender, instance: User, created: bool, **kwargs):
     if created:
-        UserProfile.objects.create(user=instance)
+        try:
+            UserProfile.objects.create(user=instance)
+        except Exception:
+            # При выполнении миграций таблица main_userprofile может ещё не существовать;
+            # пропускаем создание профиля в таком случае — оно будет создано позже
+            # (или можно выполнить `python manage.py migrate`).
+            return

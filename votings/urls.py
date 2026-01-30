@@ -20,6 +20,8 @@ urlpatterns = [
     # pages
     path('profile/', main_views.profile_view, name='profile'),
     path('results/', main_views.results_link, name='results'),
+    path('password-reset/', auth_views.password_reset_page, name='password_reset_page'),
+    path('password-reset-confirm/', auth_views.password_reset_confirm_page, name='password_reset_confirm_page'),
 
     # api
     path('api/auth/register/', auth_views.api_register, name='api_register'),

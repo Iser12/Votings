@@ -6,7 +6,7 @@
     <h1 class="h1">Регистрация</h1>
     <p class="sub">Заполни данные — и вперёд голосовать 🙂</p>
 
-    <form id="registerForm">
+    <form id="registerForm" method="post">
       {% csrf_token %}
       <div class="field">
         <label>Username</label>
@@ -42,7 +42,7 @@
 
       <div class="row">
         <button class="btn" id="registerBtn" type="submit">Зарегистрироваться</button>
-        <a class="btn btn-ghost" href="{% url 'login_page' %}">Уже есть аккаунт</a>
+        <a class="btn btn-ghost" href="{% url 'login' %}">Уже есть аккаунт</a>
       </div>
     </form>
   </div>

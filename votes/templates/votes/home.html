@@ -9,7 +9,7 @@
       {% if user.is_authenticated %}
         <a class="btn" href="{% url 'votes:create_voting' %}">➕ Создать голосование</a>
       {% else %}
-        <a class="btn" href="{% url 'login_page' %}">Войти, чтобы создавать</a>
+        <a class="btn" href="{% url 'login' %}">Войти, чтобы создавать</a>
       {% endif %}
     </div>
 

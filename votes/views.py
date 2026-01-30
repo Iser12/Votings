@@ -8,6 +8,7 @@ def home(request):
     votings = Voting.objects.all().order_by('-created_at')
     return render(request, 'votes/home.html', {'votings': votings})
 
+@login_required
 def voting_detail(request, voting_id):
     """Страница голосования"""
     voting = get_object_or_404(Voting, id=voting_id)
@@ -40,18 +41,15 @@ def voting_detail(request, voting_id):
         'results': results
     })
 
+@login_required
+@login_required
 def vote(request, voting_id):
     """Обработка голоса"""
     if request.method != 'POST':
         return redirect('votes:voting_detail', voting_id=voting_id)
     
     voting = get_object_or_404(Voting, id=voting_id)
-    
-    # Получаем анонимного пользователя
-    anon_user, _ = User.objects.get_or_create(
-        username='anonymous',
-        defaults={'is_active': False}
-    )
+    user = request.user  # Используем текущего авторизованного пользователя
     
     # Обработка в зависимости от типа
     if voting.voting_type == 'yesno':
@@ -59,7 +57,7 @@ def vote(request, voting_id):
         if choice in ['yes', 'no']:
             Vote.objects.create(
                 voting=voting,
-                user=anon_user,
+                user=user,
                 yesno_choice=choice
             )
     
@@ -69,7 +67,7 @@ def vote(request, voting_id):
             choice = Choice.objects.get(id=choice_id, voting=voting)
             Vote.objects.create(
                 voting=voting,
-                user=anon_user,
+                user=user,
                 selected_choice=choice
             )
         except (Choice.DoesNotExist, ValueError):
@@ -79,7 +77,7 @@ def vote(request, voting_id):
         choice_ids = request.POST.getlist('choices')  # ← getlist для чекбоксов
         if choice_ids:
             # Создаём голос
-            vote_obj = Vote.objects.create(voting=voting, user=anon_user)
+            vote_obj = Vote.objects.create(voting=voting, user=user)
             # Находим первый выбранный вариант (для упрощения)
             try:
                 first_choice = Choice.objects.get(id=choice_ids[0], voting=voting)
@@ -93,7 +91,7 @@ def vote(request, voting_id):
         if rating and rating.isdigit() and 1 <= int(rating) <= 5:
             Vote.objects.create(
                 voting=voting,
-                user=anon_user,
+                user=user,
                 rating=int(rating)
             )
     

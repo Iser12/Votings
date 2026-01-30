@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import random
 from datetime import timedelta
 
@@ -31,6 +32,16 @@ def _json_errors(form):
     return errors
 
 
+def _get_request_data(request: HttpRequest):
+    """Helper to get data from either JSON body or POST form data."""
+    if request.content_type == 'application/json':
+        try:
+            return json.loads(request.body)
+        except (json.JSONDecodeError, ValueError):
+            return {}
+    return request.POST
+
+
 def login_page(request: HttpRequest):
     if request.user.is_authenticated:
         return render(request, 'auth/already_logged_in.html')
@@ -60,7 +71,8 @@ def api_register(request: HttpRequest):
     if request.method != 'POST':
         return HttpResponseNotAllowed(['POST'])
 
-    form = RegisterForm(request.POST)
+    data = _get_request_data(request)
+    form = RegisterForm(data)
     if not form.is_valid():
         return JsonResponse({'ok': False, 'errors': _json_errors(form)}, status=400)
 
@@ -73,7 +85,8 @@ def api_login(request: HttpRequest):
     if request.method != 'POST':
         return HttpResponseNotAllowed(['POST'])
 
-    form = LoginForm(request.POST)
+    data = _get_request_data(request)
+    form = LoginForm(data)
     if not form.is_valid():
         return JsonResponse({'ok': False, 'errors': _json_errors(form)}, status=400)
 
@@ -108,7 +121,8 @@ def api_profile(request: HttpRequest):
         })
 
     if request.method == 'POST':
-        form = ProfileForm(request.POST, instance=request.user.profile, user=request.user)
+        data = _get_request_data(request)
+        form = ProfileForm(data, instance=request.user.profile, user=request.user)
         if not form.is_valid():
             return JsonResponse({'ok': False, 'errors': _json_errors(form)}, status=400)
         form.save()
@@ -137,7 +151,8 @@ def api_password_reset_request(request: HttpRequest):
     if request.method != 'POST':
         return HttpResponseNotAllowed(['POST'])
 
-    form = PasswordResetRequestForm(request.POST)
+    data = _get_request_data(request)
+    form = PasswordResetRequestForm(data)
     if not form.is_valid():
         return JsonResponse({'ok': False, 'errors': _json_errors(form)}, status=400)
 
@@ -166,7 +181,8 @@ def api_password_reset_confirm(request: HttpRequest):
     if request.method != 'POST':
         return HttpResponseNotAllowed(['POST'])
 
-    form = PasswordResetConfirmForm(request.POST)
+    data = _get_request_data(request)
+    form = PasswordResetConfirmForm(data)
     if not form.is_valid():
         return JsonResponse({'ok': False, 'errors': _json_errors(form)}, status=400)
 

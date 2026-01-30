@@ -20,8 +20,8 @@
           <a href="{% url 'votes:create_voting' %}">Создать</a>
           <button class="linklike" id="logoutBtn" type="button">Выйти</button>
         {% else %}
-          <a href="{% url 'login_page' %}">Вход</a>
-          <a href="{% url 'register_page' %}">Регистрация</a>
+          <a href="{% url 'login' %}">Вход</a>
+          <a href="{% url 'register' %}">Регистрация</a>
         {% endif %}
       </nav>
     </div>

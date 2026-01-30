@@ -104,7 +104,7 @@
       try {
         await request('/api/auth/logout/', { method: 'POST', json: false });
       } finally {
-        window.location.href = '/auth/login/';
+        window.location.href = '/login/';
       }
     }
   };
