@@ -50,4 +50,18 @@ class Migration(migrations.Migration):
             name='voting',
             field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='choices', to='votes.voting'),
         ),
+        migrations.CreateModel(
+            name='Favorite',
+            fields=[
+                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                ('created_at', models.DateTimeField(auto_now_add=True, verbose_name='Добавлено')),
+                ('user', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL, verbose_name='Пользователь')),
+                ('voting', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='votes.voting', verbose_name='Голосование')),
+            ],
+            options={
+                'verbose_name': 'Избранное',
+                'verbose_name_plural': 'Избранные',
+                'unique_together': {('user', 'voting')},
+            },
+        ),
     ]

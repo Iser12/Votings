@@ -1,3 +1,4 @@
+from ast import main
 from django.contrib import admin
 from django.urls import path, include
 from django.contrib.auth import views as django_auth_views
