@@ -108,10 +108,11 @@
         <h2 style="margin:0 0 16px;">Оцените от 1 до 5</h2>
         <form method="post" action="{% url 'votes:vote' voting.id %}">
           {% csrf_token %}
-          <div class="field" style="margin-bottom:20px;">
+          <div class="field" style="display:flex; flex-direction:column; gap:12px; margin-bottom:20px;">
             {% for i in "12345" %}
-              <label style="display:inline-block; margin-right:18px; cursor:pointer; padding:8px 12px; border:1px solid var(--border); border-radius:8px; transition:all 0.2s;">
-                <input type="radio" name="rating" value="{{ i }}" required style="margin-right:6px; vertical-align:middle;"> {{ i }}
+              <label style="cursor:pointer; padding:8px 0; display:grid; grid-template-columns:1fr auto; align-items:center; gap:16px; min-width:0;">
+                <span style="word-wrap:break-word; overflow-wrap:break-word; word-break:break-word; min-width:0;">{{ i }}</span>
+                <input type="radio" name="rating" value="{{ i }}" required style="margin:0;">
               </label>
             {% endfor %}
           </div>
