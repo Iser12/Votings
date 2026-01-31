@@ -2,12 +2,19 @@ from django.contrib.auth.models import User
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.db.models import Count
 from .models import Voting, Vote, Choice, Favorite
 import traceback
 
 
 def available_votings(request):
+    """Главная страница со списком голосований"""
     votings = Voting.objects.filter(is_active=True).order_by('-created_at')
+    
+    # Аннотируем количество голосов для каждого голосования
+    votings = votings.annotate(votes_count=Count('vote'))
+    
+    # Проверяем избранное для авторизованных пользователей
     if request.user.is_authenticated:
         favorite_ids = Favorite.objects.filter(user=request.user).values_list('voting_id', flat=True)
         for voting in votings:
@@ -17,14 +24,15 @@ def available_votings(request):
             voting.is_favorite = False
 
     context = {
-        'votings_list': votings,
+        'votings_list': votings,  # Используем votings_list вместо votings
     }
-    return render(request, 'votes/available_voting.html', context)
+    return render(request, 'votes/available_voting.html', context)  # Измените на available_voting.html
+
 
 def home(request):
-    """Главная страница со списком голосований"""
-    votings = Voting.objects.all().order_by('-created_at')
-    return render(request, 'votes/home.html', {'votings': votings})
+    """Альтернативная главная страница"""
+    return redirect('votes:available_votings')
+
 
 @login_required
 def voting_detail(request, voting_id):
@@ -46,7 +54,6 @@ def voting_detail(request, voting_id):
         }
 
     elif voting.voting_type in ['single', 'multiple']:
-        # В вашей модели Vote хранит один selected_choice, поэтому для multiple показываем счётчик как есть.
         results = []
         for c in voting.choices.all():
             results.append({'text': c.text, 'count': Vote.objects.filter(voting=voting, selected_choice=c).count()})
@@ -63,6 +70,7 @@ def voting_detail(request, voting_id):
         'has_voted': has_voted
     })
 
+
 @login_required
 def vote(request, voting_id):
     """Обработка голоса"""
@@ -70,7 +78,7 @@ def vote(request, voting_id):
         return redirect('votes:voting_detail', voting_id=voting_id)
     
     voting = get_object_or_404(Voting, id=voting_id)
-    user = request.user  # Используем текущего авторизованного пользователя
+    user = request.user
     
     # Проверяем, голосовал ли пользователь уже
     if Vote.objects.filter(voting=voting, user=user).exists():
@@ -100,11 +108,9 @@ def vote(request, voting_id):
             messages.error(request, 'Выберите вариант')
     
     elif voting.voting_type == 'multiple':
-        choice_ids = request.POST.getlist('choices')  # ← getlist для чекбоксов
+        choice_ids = request.POST.getlist('choices')
         if choice_ids:
-            # Создаём голос
             vote_obj = Vote.objects.create(voting=voting, user=user)
-            # Находим первый выбранный вариант (для упрощения)
             try:
                 first_choice = Choice.objects.get(id=choice_ids[0], voting=voting)
                 vote_obj.selected_choice = first_choice
@@ -123,24 +129,22 @@ def vote(request, voting_id):
     
     messages.success(request, 'Ваш голос учтён!')
     return redirect('votes:voting_detail', voting_id=voting_id)
+
+
 @login_required
 def create_voting(request):
     """Создание нового голосования"""
     if request.method == 'POST':
-        # Получаем данные
         title = request.POST.get('title', '').strip()
         voting_type = request.POST.get('voting_type', '').strip()
         description = request.POST.get('description', '').strip()
         choices_text = request.POST.get('choices', '').strip()
         
-        # Простая валидация
         if not title:
             messages.error(request, 'Введите название голосования')
         elif not voting_type:
             messages.error(request, 'Выберите тип голосования')
         else:
-            # created_by — текущий авторизованный пользователь
-            # Создаём голосование
             voting = Voting.objects.create(
                 title=title,
                 description=description,
@@ -148,31 +152,29 @@ def create_voting(request):
                 created_by=request.user
             )
             
-            # Создаём варианты если нужно и если есть
             if voting_type in ['single', 'multiple'] and choices_text:
                 for line in choices_text.split('\n'):
                     text = line.strip()
-                    if text:  # только не пустые строки
+                    if text:
                         Choice.objects.create(voting=voting, text=text)
             
             messages.success(request, f'Голосование "{title}" создано!')
             return redirect('votes:voting_detail', voting_id=voting.id)
     
-    # Показываем форму
     return render(request, 'votes/create_voting.html')
+
+
 @login_required
 def edit_voting(request, voting_id):
     """Редактирование голосования"""
     voting = get_object_or_404(Voting, id=voting_id)
     
     if request.method == 'POST':
-        # Получаем данные из формы
         title = request.POST.get('title', '').strip()
         voting_type = request.POST.get('voting_type', '').strip()
         description = request.POST.get('description', '').strip()
         choices_text = request.POST.get('choices', '').strip()
         
-        # Валидация
         if not title:
             messages.error(request, 'Введите название голосования')
         elif not voting_type:
@@ -180,31 +182,25 @@ def edit_voting(request, voting_id):
         elif voting_type in ['single', 'multiple'] and not choices_text:
             messages.error(request, 'Для этого типа нужно добавить варианты')
         else:
-            # Обновляем голосование
             voting.title = title
             voting.description = description
             voting.voting_type = voting_type
             voting.save()
             
-            # Обновляем варианты если нужно
             if voting_type in ['single', 'multiple']:
-                # Удаляем старые варианты
                 voting.choices.all().delete()
                 
-                # Создаём новые
                 if choices_text:
                     for line in choices_text.split('\n'):
                         text = line.strip()
                         if text:
                             Choice.objects.create(voting=voting, text=text)
             else:
-                # Для yesno и rating удаляем варианты если были
                 voting.choices.all().delete()
             
             messages.success(request, 'Голосование обновлено!')
             return redirect('votes:voting_detail', voting_id=voting.id)
     
-    # Для GET запроса - показываем форму с текущими данными
     choices_for_form = ''
     if voting.voting_type in ['single', 'multiple']:
         choices_for_form = '\n'.join([c.text for c in voting.choices.all()])
@@ -219,21 +215,26 @@ def edit_voting(request, voting_id):
 
 
 @login_required
-def favorites(request, voting_id):
-    """Добавление/удаление из избранного"""
+def toggle_favorite(request, voting_id):
+    """Добавление/удаление из избранного (переключение)"""
     if request.method == 'POST':
         voting = get_object_or_404(Voting, id=voting_id)
 
         # Проверяем, есть ли уже в избранном
-        favorite_exists = Favorite.objects.filter(user=request.user, voting=voting).exists()
+        favorite = Favorite.objects.filter(user=request.user, voting=voting).first()
 
-        if favorite_exists:
+        if favorite:
             # Удаляем из избранного
-            Favorite.objects.filter(user=request.user, voting=voting).delete()
-            messages.success(request, 'Голосование удалено из избранного')
+            favorite.delete()
+            messages.success(request, f'"{voting.title}" удалено из избранного')
         else:
             # Добавляем в избранное
             Favorite.objects.create(user=request.user, voting=voting)
-            messages.success(request, 'Голосование добавлено в избранное')
+            messages.success(request, f'"{voting.title}" добавлено в избранное')
 
-    return redirect('available_votings')
+    # Возвращаем на предыдущую страницу
+    referer = request.META.get('HTTP_REFERER')
+    if referer:
+        return redirect(referer)
+    else:
+        return redirect('votes:available_votings')

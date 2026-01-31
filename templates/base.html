@@ -6,12 +6,68 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{% block title %}Votings{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <style>
+    /* Фиксируем структуру страницы */
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow-x: hidden;
+    }
+    
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    
+    .site-header {
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--background, #1a1a1a);
+      border-bottom: 1px solid var(--border, #333);
+    }
+    
+    main.container {
+      flex: 1 0 auto;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 40px;
+    }
+    
+    .site-footer {
+      flex-shrink: 0;
+      margin-top: auto;
+      background: var(--background, #1a1a1a);
+      border-top: 1px solid var(--border, #333);
+    }
+    
+    /* Предотвращаем горизонтальную прокрутку */
+    * {
+      box-sizing: border-box;
+    }
+    
+    /* Убеждаемся, что контент не выходит за границы */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-left: 16px;
+      padding-right: 16px;
+      box-sizing: border-box;
+    }
+  </style>
   {% block head %}{% endblock %}
 </head>
 <body>
   <header class="site-header">
     <div class="container header-row">
-      <a class="brand" href="{% url 'votes:home' %}">Votings</a>
+      <a class="brand" href="{% url 'votes:home' %}">SayIt</a>
 
       <nav class="nav">
         <a href="{% url 'votes:home' %}">Главная</a>

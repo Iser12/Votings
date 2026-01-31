@@ -1,196 +1,89 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Доступные голосования</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background: #f5f5f5;
-        }
+{% extends 'base.html' %}
+{% block title %}Все голосования{% endblock %}
+{% block content %}
+  <div style="margin-top:22px;">
+    <h1 class="h1" style="word-wrap:break-word; overflow-wrap:break-word;">Все голосования</h1>
+    <p class="sub" style="word-wrap:break-word; overflow-wrap:break-word;">Список всех доступных голосований. Создание доступно только авторизованным.</p>
 
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px;
-            background: white;
-            border-bottom: 1px solid #ccc;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 20px;
-        }
-
-        .nav-links a {
-            text-decoration: none;
-            color: #3498db;
-            padding: 5px 10px;
-            border-radius: 4px;
-        }
-
-        .nav-links a:hover {
-            background: #f0f0f0;
-        }
-
-        .voting-item {
-            border: 1px solid #ddd;
-            margin: 20px;
-            padding: 20px;
-            background: white;
-            position: relative;
-            min-height: 120px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-
-        .voting-title {
-            margin-top: 0;
-            color: #2c3e50;
-            font-size: 24px;
-        }
-
-        .votes-count {
-            position: absolute;
-            bottom: 20px;
-            left: 20px;
-            font-size: 18px;
-            color: #7f8c8d;
-        }
-
-        .favorite-btn {
-            position: absolute;
-            bottom: 20px;
-            right: 20px;
-            font-size: 24px;
-            width: 40px;
-            height: 40px;
-            border: 1px solid #ccc;
-            background: #f5f5f5;
-            cursor: pointer;
-            border-radius: 4px;
-            transition: all 0.3s;
-        }
-
-        .favorite-btn.favorited {
-            background: #ffeb3b;
-            border-color: #fbc02d;
-        }
-
-        .favorite-btn:hover {
-            background: #ffeb3b;
-            transform: scale(1.1);
-        }
-
-        .created-date {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            color: #95a5a6;
-            font-size: 14px;
-        }
-
-        .no-votings {
-            text-align: center;
-            padding: 40px;
-            color: #7f8c8d;
-        }
-
-        .messages {
-            padding: 10px 20px;
-        }
-
-        .message {
-            padding: 10px;
-            margin: 10px 0;
-            border-radius: 4px;
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-
-        .type-badge {
-            display: inline-block;
-            padding: 2px 8px;
-            background: #e3f2fd;
-            color: #1976d2;
-            border-radius: 12px;
-            font-size: 12px;
-            margin-left: 10px;
-        }
-    </style>
-</head>
-<body>
-    <header>
-        <div>
-            <h1 style="margin: 0; color: #2c3e50;">VOTINGS</h1>
-        </div>
-        <div class="nav-links">
-            <a href="{% url 'votes:create_voting' %}">Создать голосование</a>
-            <a href="{% url 'votes:home' %}">Все голосования</a>
-            {% if user.is_authenticated %}
-                <span>Привет, {{ user.username }}</span>
-            {% else %}
-                <a href="/admin/login/">Войти</a>
-            {% endif %}
-        </div>
-    </header>
-
-    {% if messages %}
-    <div class="messages">
-        {% for message in messages %}
-        <div class="message">{{ message }}</div>
-        {% endfor %}
+    <div class="row" style="margin-bottom:14px;">
+      {% if user.is_authenticated %}
+        <a class="btn" href="{% url 'votes:create_voting' %}">➕ Создать голосование</a>
+      {% else %}
+        <a class="btn" href="{% url 'login' %}">Войти, чтобы создавать</a>
+      {% endif %}
     </div>
-    {% endif %}
 
-    <main>
-        {% for voting in votings_list %}
-        <div class="voting-item">
-            <h2 class="voting-title">
+    <div class="card">
+      <h2 style="margin:0 0 12px; word-wrap:break-word; overflow-wrap:break-word;">Доступные голосования ({{ votings_list|length }})</h2>
+
+      {% for voting in votings_list %}
+        <div style="padding:18px 0; border-top:1px solid var(--border); position: relative;">
+          {% if forloop.first %}<div style="border-top:0; padding-top:0;"></div>{% endif %}
+          
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
+            <div style="flex: 1; min-width: 0;">
+              <a href="{% url 'votes:voting_detail' voting.id %}" 
+                 style="font-weight:800; color:var(--text); text-decoration:none; font-size:1.15em; display:block; margin-bottom:6px; word-wrap:break-word; overflow-wrap:break-word; word-break:break-word;">
                 {{ voting.title }}
-                <span class="type-badge">{{ voting.get_voting_type_display }}</span>
-            </h2>
-
-            {% if voting.description %}
-            <p style="color: #555; margin: 10px 0; max-width: 80%;">
-                {{ voting.description|truncatewords:25 }}
-            </p>
-            {% endif %}
-
-            <div class="votes-count">
-                Всего голосов: {{ voting.votes_count }}
+                <span class="badge" style="font-weight: normal; font-size: 0.75em; margin-left: 8px;">
+                  {{ voting.get_voting_type_display }}
+                </span>
+              </a>
+              
+              {% if voting.description %}
+              <div class="help" style="margin-bottom:8px; word-wrap:break-word; overflow-wrap:break-word; word-break:break-word;">
+                {{ voting.description|truncatechars:120 }}
+              </div>
+              {% endif %}
+              
+              <div class="help" style="display:flex; gap:14px; flex-wrap:wrap; align-items: center;">
+                <span>👥 Всего голосов: {{ voting.votes_count|default:0 }}</span>
+                <span style="word-wrap:break-word; overflow-wrap:break-word;">Создал: {{ voting.created_by.username }}</span>
+                <span>Создано: {{ voting.created_at|date:"d.m.Y" }}</span>
+              </div>
             </div>
 
-            <form method="post" action="{% url 'votes:favorites' voting.id %}">
-                {% csrf_token %}
-                <button type="submit" class="favorite-btn {% if voting.is_favorite %}favorited{% endif %}"
-                        title="{% if voting.is_favorite %}Удалить из избранного{% else %}Добавить в избранное{% endif %}">
-                    {% if voting.is_favorite %}♥{% else %}+{% endif %}
-                </button>
-            </form>
-
-            <div class="created-date">
-                Создано: {{ voting.created_at|date:"d.m.Y" }}
+            <div style="display: flex; gap: 8px; align-items: flex-start; flex-shrink: 0;">
+              {% if user.is_authenticated %}
+                <form method="post" action="{% url 'votes:favorites' voting.id %}" style="margin: 0;">
+                  {% csrf_token %}
+                  <button type="submit" 
+                          class="btn btn-ghost" 
+                          style="min-width: 42px; padding: 8px; font-size: 1.4em; line-height: 1; {% if voting.is_favorite %}background: #ffd700; border-color: #ffd700;{% endif %}"
+                          title="{% if voting.is_favorite %}Убрать из избранного{% else %}Добавить в избранное{% endif %}">
+                    {% if voting.is_favorite %}★{% else %}☆{% endif %}
+                  </button>
+                </form>
+              {% endif %}
+              
+              <a class="btn" href="{% url 'votes:voting_detail' voting.id %}" style="white-space: nowrap;">
+                Подробнее →
+              </a>
             </div>
-
-            <div style="position: absolute; bottom: 20px; left: 150px;">
-                <a href="{% url 'votes:voting_detail' voting.id %}" style="color: #3498db; text-decoration: none;">
-                    Подробнее →
-                </a>
-            </div>
+          </div>
         </div>
-        {% empty %}
-        <div class="no-votings">
-            <h2>Нет доступных голосований</h2>
-            <p>Создайте первое голосование!</p>
-            <a href="{% url 'votes:create_voting' %}" style="color: #3498db;">Создать голосование</a>
+      {% empty %}
+        <div class="help" style="text-align: center; padding: 40px 20px; word-wrap:break-word; overflow-wrap:break-word;">
+          📭 Нет доступных голосований. 
+          {% if user.is_authenticated %}
+            <a href="{% url 'votes:create_voting' %}" style="color: var(--primary);">Создайте первое!</a> 🙂
+          {% else %}
+            Авторизуйтесь, чтобы создать.
+          {% endif %}
         </div>
-        {% endfor %}
-    </main>
-</body>
-</html>
+      {% endfor %}
+    </div>
+  </div>
+
+  <style>
+    .btn-ghost:hover {
+      transform: scale(1.05);
+      transition: all 0.2s ease;
+    }
+    
+    form button[type="submit"]:hover {
+      opacity: 0.85;
+      transition: opacity 0.2s ease;
+    }
+  </style>
+{% endblock %}

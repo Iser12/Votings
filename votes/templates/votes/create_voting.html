@@ -20,19 +20,20 @@
 
       <div class="field">
         <label>Тип голосования *</label>
-        <select name="voting_type" required>
+        <select name="voting_type" required style="color:#000; font-weight:500;">
           <option value="">-- Выберите --</option>
           <option value="yesno" {% if is_edit and voting.voting_type == 'yesno' %}selected{% endif %}>Да/Нет</option>
           <option value="single" {% if is_edit and voting.voting_type == 'single' %}selected{% endif %}>Один вариант</option>
           <option value="multiple" {% if is_edit and voting.voting_type == 'multiple' %}selected{% endif %}>Несколько вариантов</option>
           <option value="rating" {% if is_edit and voting.voting_type == 'rating' %}selected{% endif %}>Оценка 1-5</option>
         </select>
-        <div class="help">Для single/multiple нужны варианты</div>
+        <div class="help">Для "Один вариант" и "Несколько вариантов" нужны варианты ответов ниже</div>
       </div>
 
-      <div class="field">
+      <div class="field" id="choices-field" style="display:none;">
         <label>Варианты ответов</label>
         <textarea name="choices" placeholder="Вариант 1&#10;Вариант 2">{% if is_edit %}{{ choices_text }}{% endif %}</textarea>
+        <div class="help">Каждый вариант с новой строки</div>
       </div>
 
       <div class="row">
@@ -44,4 +45,52 @@
       </div>
     </form>
   </div>
+
+  <style>
+    /* Улучшаем контрастность только для селекта */
+    select {
+      color: #ffffff !important;
+      font-weight: 500;
+    }
+    
+    select option {
+      color: #000;
+      background: #fff;
+      font-weight: 500;
+    }
+    
+    /* Улучшаем контрастность текста на кнопках */
+    .btn {
+      color: #fff !important;
+      font-weight: 600;
+    }
+    
+    .btn-ghost {
+      color: #ffffff !important;
+      font-weight: 600;
+    }
+  </style>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const votingTypeSelect = document.querySelector('select[name="voting_type"]');
+      const choicesField = document.getElementById('choices-field');
+      
+      function toggleChoicesField() {
+        const selectedType = votingTypeSelect.value;
+        // Показываем поле только для 'single' и 'multiple'
+        if (selectedType === 'single' || selectedType === 'multiple') {
+          choicesField.style.display = 'block';
+        } else {
+          choicesField.style.display = 'none';
+        }
+      }
+      
+      // Проверяем при загрузке страницы
+      toggleChoicesField();
+      
+      // Проверяем при изменении типа
+      votingTypeSelect.addEventListener('change', toggleChoicesField);
+    });
+  </script>
 {% endblock %}

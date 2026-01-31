@@ -28,8 +28,14 @@
         <form method="post" action="{% url 'votes:vote' voting.id %}">
           {% csrf_token %}
           <div class="field" style="display:flex; flex-direction:column; gap:12px; margin-bottom:20px;">
-            <label style="cursor:pointer; padding:8px 0; display:flex; align-items:center; justify-content:space-between;">Да <input type="radio" name="choice" value="yes" required></label>
-            <label style="cursor:pointer; padding:8px 0; display:flex; align-items:center; justify-content:space-between;">Нет <input type="radio" name="choice" value="no" required></label>
+            <label style="cursor:pointer; padding:8px 0; display:grid; grid-template-columns:1fr auto; align-items:center; gap:16px; min-width:0;">
+              <span style="word-wrap:break-word; overflow-wrap:break-word; word-break:break-word; min-width:0;">Да</span>
+              <input type="radio" name="choice" value="yes" required style="margin:0;">
+            </label>
+            <label style="cursor:pointer; padding:8px 0; display:grid; grid-template-columns:1fr auto; align-items:center; gap:16px; min-width:0;">
+              <span style="word-wrap:break-word; overflow-wrap:break-word; word-break:break-word; min-width:0;">Нет</span>
+              <input type="radio" name="choice" value="no" required style="margin:0;">
+            </label>
           </div>
           <button class="btn" type="submit">Проголосовать</button>
         </form>
@@ -50,7 +56,10 @@
           {% csrf_token %}
           <div class="field" style="display:flex; flex-direction:column; gap:12px; margin-bottom:20px;">
             {% for choice in voting.choices.all %}
-              <label style="cursor:pointer; padding:8px 0; display:flex; align-items:center; justify-content:space-between;">{{ choice.text }} <input type="radio" name="choice" value="{{ choice.id }}" required></label>
+              <label style="cursor:pointer; padding:8px 0; display:grid; grid-template-columns:1fr auto; align-items:center; gap:16px; min-width:0;">
+                <span style="word-wrap:break-word; overflow-wrap:break-word; word-break:break-word; min-width:0;">{{ choice.text }}</span>
+                <input type="radio" name="choice" value="{{ choice.id }}" required style="margin:0;">
+              </label>
             {% empty %}
               <div class="help">Варианты не добавлены</div>
             {% endfor %}
@@ -63,7 +72,7 @@
           <h3 style="margin:0 0 12px;">Счётчик</h3>
           <div style="display:flex; flex-direction:column; gap:8px;">
             {% for row in results %}
-              <div class="help">{{ row.text }}: <b>{{ row.count }}</b></div>
+              <div class="help" style="word-wrap:break-word; overflow-wrap:break-word; word-break:break-word;">{{ row.text }}: <b>{{ row.count }}</b></div>
             {% endfor %}
           </div>
         {% endif %}
@@ -74,7 +83,10 @@
           {% csrf_token %}
           <div class="field" style="display:flex; flex-direction:column; gap:12px; margin-bottom:20px;">
             {% for choice in voting.choices.all %}
-              <label style="cursor:pointer; padding:8px 0; display:flex; align-items:center; justify-content:space-between;">{{ choice.text }} <input type="checkbox" name="choices" value="{{ choice.id }}"></label>
+              <label style="cursor:pointer; padding:8px 0; display:grid; grid-template-columns:1fr auto; align-items:center; gap:16px; min-width:0;">
+                <span style="word-wrap:break-word; overflow-wrap:break-word; word-break:break-word; min-width:0;">{{ choice.text }}</span>
+                <input type="checkbox" name="choices" value="{{ choice.id }}" style="margin:0;">
+              </label>
             {% empty %}
               <div class="help">Варианты не добавлены</div>
             {% endfor %}
@@ -85,10 +97,9 @@
         {% if results %}
           <hr style="margin:24px 0;">
           <h3 style="margin:0 0 12px;">Счётчик (упрощённый)</h3>
-          <div class="help" style="margin-bottom:12px;">В текущей модели Vote хранит один selected_choice, поэтому для multiple статистика упрощена.</div>
           <div style="display:flex; flex-direction:column; gap:8px;">
             {% for row in results %}
-              <div class="help">{{ row.text }}: <b>{{ row.count }}</b></div>
+              <div class="help" style="word-wrap:break-word; overflow-wrap:break-word; word-break:break-word;">{{ row.text }}: <b>{{ row.count }}</b></div>
             {% endfor %}
           </div>
         {% endif %}
@@ -100,7 +111,7 @@
           <div class="field" style="margin-bottom:20px;">
             {% for i in "12345" %}
               <label style="display:inline-block; margin-right:18px; cursor:pointer; padding:8px 12px; border:1px solid var(--border); border-radius:8px; transition:all 0.2s;">
-                <input type="radio" name="rating" value="{{ i }}" required style="margin-right:6px;"> {{ i }}
+                <input type="radio" name="rating" value="{{ i }}" required style="margin-right:6px; vertical-align:middle;"> {{ i }}
               </label>
             {% endfor %}
           </div>

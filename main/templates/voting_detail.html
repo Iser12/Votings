@@ -70,6 +70,9 @@
             margin-bottom: 10px;
             cursor: pointer;
             transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
 
         .option:hover {
@@ -82,14 +85,30 @@
             background: #e3f2fd;
         }
 
+        .option-content {
+            display: flex;
+            align-items: center;
+            flex: 1;
+        }
+
+        .option-checkbox {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
         .option-text {
             font-size: 18px;
-            margin-bottom: 5px;
+            flex: 1;
         }
 
         .option-votes {
             color: #666;
             font-size: 14px;
+            margin-left: 15px;
+            white-space: nowrap;
         }
 
         .vote-btn {
@@ -216,7 +235,10 @@
             <div class="options">
                 {% for option in voting.options %}
                 <div class="option" onclick="selectOption(this)" data-id="{{ option.id }}">
-                    <div class="option-text">{{ option.text }}</div>
+                    <div class="option-content">
+                        <input type="checkbox" class="option-checkbox" onclick="event.stopPropagation();">
+                        <div class="option-text">{{ option.text }}</div>
+                    </div>
                     <div class="option-votes">{{ option.votes }} голосов</div>
                 </div>
                 {% endfor %}
@@ -279,5 +301,66 @@
             </div>
         </div>
     </main>
+
+    <script>
+        function selectOption(element) {
+            // Remove selected class from all options
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+                opt.querySelector('.option-checkbox').checked = false;
+            });
+            
+            // Add selected class to clicked option
+            element.classList.add('selected');
+            element.querySelector('.option-checkbox').checked = true;
+        }
+
+        function submitVote() {
+            const selected = document.querySelector('.option.selected');
+            if (!selected) {
+                alert('Пожалуйста, выберите вариант');
+                return;
+            }
+            
+            // Here you would send the vote to the server
+            console.log('Voted for option:', selected.dataset.id);
+            
+            // Show results (this would normally come from the server)
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('voteButton').disabled = true;
+        }
+
+        function toggleFavorite() {
+            const icon = document.getElementById('favoriteIcon');
+            const text = document.getElementById('favoriteText');
+            
+            if (icon.textContent === '☆') {
+                icon.textContent = '★';
+                text.textContent = 'В избранном';
+            } else {
+                icon.textContent = '☆';
+                text.textContent = 'В избранное';
+            }
+        }
+
+        function showReport() {
+            alert('Функция жалобы будет добавлена позже');
+        }
+
+        function toggleMenu() {
+            alert('Меню будет добавлено позже');
+        }
+    </script>
 </body>
-</html>
+</html>              </a>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="help" style="text-align: center; padding: 40px 20px;">
+          📭 Пока нет доступных голосований. 
+          {% if user.is_authenticated %}
+            Создайте первое! 🙂
+          {% else %}
+            Авторизуйтесь, чтобы создать.
+          {% endif %}

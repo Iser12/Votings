@@ -2,8 +2,8 @@
 {% block title %}Главная{% endblock %}
 {% block content %}
   <div style="margin-top:22px;">
-    <h1 class="h1">Система голосований</h1>
-    <p class="sub">Список всех голосований. Создание доступно только авторизованным.</p>
+    <h1 class="h1" style="word-wrap:break-word; overflow-wrap:break-word;">Система голосований</h1>
+    <p class="sub" style="word-wrap:break-word; overflow-wrap:break-word;">Список всех голосований. Создание доступно только авторизованным.</p>
 
     <div class="row" style="margin-bottom:14px;">
       {% if user.is_authenticated %}
@@ -14,33 +14,33 @@
     </div>
 
     <div class="card">
-      <h2 style="margin:0 0 12px;">Все голосования ({{ votings|length }})</h2>
+      <h2 style="margin:0 0 12px; word-wrap:break-word; overflow-wrap:break-word;">Все голосования ({{ votings|length }})</h2>
 
       {% for voting in votings %}
         <div style="padding:18px 0; border-top:1px solid var(--border);">
           {% if forloop.first %}<div style="border-top:0; padding-top:0;"></div>{% endif %}
-          <div class="row" style="justify-content:space-between;">
-            <div>
-              <a href="{% url 'votes:voting_detail' voting.id %}" style="font-weight:800; color:var(--text); text-decoration:none; font-size:1.15em; display:block; margin-bottom:6px;">
+          <div class="row" style="justify-content:space-between; gap:16px; align-items:flex-start;">
+            <div style="min-width:0; flex:1;">
+              <a href="{% url 'votes:voting_detail' voting.id %}" style="font-weight:800; color:var(--text); text-decoration:none; font-size:1.15em; display:block; margin-bottom:6px; word-wrap:break-word; overflow-wrap:break-word; word-break:break-word;">
                 {{ voting.title }}
               </a>
-              <div class="help" style="margin-bottom:8px;">{{ voting.description|default:''|truncatechars:120 }}</div>
+              <div class="help" style="margin-bottom:8px; word-wrap:break-word; overflow-wrap:break-word; word-break:break-word;">{{ voting.description|default:''|truncatechars:120 }}</div>
               <div class="help" style="display:flex; gap:14px; flex-wrap:wrap;">
                 <span class="badge">{{ voting.get_voting_type_display }}</span>
-                <span>Создал: {{ voting.created_by.username }}</span>
+                <span style="word-wrap:break-word; overflow-wrap:break-word;">Создал: {{ voting.created_by.username }}</span>
                 <span>{{ voting.created_at|date:"d.m.Y H:i" }}</span>
               </div>
             </div>
 
             {% if user.is_authenticated and voting.created_by_id == user.id %}
-              <div class="row">
+              <div class="row" style="flex-shrink:0;">
                 <a class="btn btn-ghost" href="{% url 'votes:edit_voting' voting.id %}">✏️ Редактировать</a>
               </div>
             {% endif %}
           </div>
         </div>
       {% empty %}
-        <div class="help">Пока нет голосований. {% if user.is_authenticated %}Создай первое 🙂{% else %}Авторизуйся, чтобы создать.{% endif %}</div>
+        <div class="help" style="word-wrap:break-word; overflow-wrap:break-word;">Пока нет голосований. {% if user.is_authenticated %}Создай первое 🙂{% else %}Авторизуйся, чтобы создать.{% endif %}</div>
       {% endfor %}
     </div>
   </div>

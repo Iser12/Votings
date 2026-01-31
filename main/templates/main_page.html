@@ -1,17 +1,83 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
-    {% for voting in votings %}
-        <h1>{{voting.title}}</h1>
-        <p>{{voting.description}}</p>
-        <p>{{voting.votes_count}}</p>
-        <p>{{voting.get_status_display}}</p>
-    {% empty %}
-            <h1>Нет голосований</h1>
-    {% endfor %}
-</body>
-</html>
+{% extends 'base.html' %}
+{% block title %}Все голосования{% endblock %}
+{% block content %}
+  <div style="margin-top:22px;">
+    <h1 class="h1">Все голосования</h1>
+    <p class="sub">Выберите голосование для участия</p>
+
+    <div class="row" style="margin-bottom:14px;">
+      {% if user.is_authenticated %}
+        <a class="btn" href="{% url 'votes:create_voting' %}">➕ Создать голосование</a>
+      {% else %}
+        <a class="btn" href="{% url 'login' %}">Войти, чтобы создавать</a>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 12px;">Доступные голосования ({{ votings|length }})</h2>
+
+      {% for voting in votings %}
+        <div style="padding:18px 0; border-top:1px solid var(--border); position: relative;">
+          {% if forloop.first %}<div style="border-top:0; padding-top:0;"></div>{% endif %}
+          <div class="row" style="justify-content:space-between; align-items: flex-start;">
+            <div style="flex: 1;">
+              <a href="{% url 'votes:voting_detail' voting.id %}" 
+                 style="font-weight:800; color:var(--text); text-decoration:none; font-size:1.15em; display:block; margin-bottom:6px;">
+                {{ voting.title }}
+              </a>
+              <div class="help" style="margin-bottom:8px;">
+                {{ voting.description|default:'Без описания'|truncatechars:120 }}
+              </div>
+              <div class="help" style="display:flex; gap:14px; flex-wrap:wrap; align-items: center;">
+                <span class="badge">{{ voting.get_voting_type_display }}</span>
+                <span>👥 {{ voting.votes_count|default:0 }} голосов</span>
+                <span>Создано: {{ voting.created_at|date:"d.m.Y" }}</span>
+              </div>
+            </div>
+
+            <div class="row" style="gap: 8px; margin-left: 16px;">
+              {% if user.is_authenticated %}
+                <form method="post" action="{% url 'votes:favorites' voting.id %}" style="margin: 0;">
+                  {% csrf_token %}
+                  <button type="submit" 
+                          class="btn btn-ghost" 
+                          style="min-width: 40px; padding: 8px 12px; font-size: 1.3em; line-height: 1; background: {% if voting.is_favorite %}#ffd700{% else %}transparent{% endif %}; border: 1px solid {% if voting.is_favorite %}#ffd700{% else %}var(--border){% endif %};"
+                          title="{% if voting.is_favorite %}Убрать из избранного{% else %}Добавить в избранное{% endif %}">
+                    {% if voting.is_favorite %}★{% else %}☆{% endif %}
+                  </button>
+                </form>
+              {% endif %}
+              
+              <a class="btn" href="{% url 'votes:voting_detail' voting.id %}" style="white-space: nowrap;">
+                Подробнее →
+              </a>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="help" style="text-align: center; padding: 40px 20px;">
+          📭 Пока нет доступных голосований. 
+          {% if user.is_authenticated %}
+            Создайте первое! 🙂
+          {% else %}
+            Авторизуйтесь, чтобы создать.
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <style>
+    /* Анимация для кнопки избранного */
+    .btn-ghost:hover {
+      transform: scale(1.05);
+      transition: all 0.2s ease;
+    }
+    
+    /* Золотая кнопка при наведении */
+    form button[type="submit"]:hover {
+      opacity: 0.8;
+      transition: opacity 0.2s ease;
+    }
+  </style>
+{% endblock %}
